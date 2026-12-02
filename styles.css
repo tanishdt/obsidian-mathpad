@@ -1,0 +1,762 @@
+:root {
+	--ML__static-fonts: true;
+}
+
+.theme-dark {
+	--selection-background-color: rgba(0, 0, 0, 0.5);
+	--selection-color: rgb(73, 201, 206);
+	--highlight-text: rgb(73, 201, 206);
+	--contains-highlight-background-color: rgba(0, 0, 0, 0.5);
+}
+
+.theme-light {
+	--selection-background-color: var(--text-selection);
+	--selection-color: var(--text-normal);
+	--highlight-text: var(--text-accent);
+	--contains-highlight-background-color: var(--background-modifier-hover);
+}
+
+/* --- Editor Modal --- */
+
+.mathpad-modal-content {
+	display: flex;
+	flex-direction: column;
+	gap: 1rem;
+}
+
+.mathpad-modal-root {
+	flex-direction: column;
+	align-items: center;
+}
+
+.mathpad-modal-root > .modal-bg {
+	background-color: transparent;
+	backdrop-filter: none;
+}
+
+.mathpad-modal-root .modal {
+	width: 90vw;
+	max-width: 760px;
+	margin: auto 0;
+}
+
+.mathpad-modal-content .mathpad-field {
+	font-size: 1.75rem;
+	width: 100%;
+	min-height: 5rem;
+	padding: 0.75rem 1rem;
+	overflow: hidden;
+	border-radius: var(--radius-m, 8px);
+	border: 1px solid var(--background-modifier-border);
+	background: var(--background-primary);
+	box-shadow: inset 0 0 0 1px transparent, 0 4px 12px rgba(0, 0, 0, 0.05);
+	transition: border-color 0.2s ease, box-shadow 0.2s ease;
+	outline: none;
+	user-select: text;
+}
+
+@media (min-width: 1100px) and (min-height: 700px) {
+	.mathpad-modal-root .modal {
+		width: 75vw;
+		max-width: 1180px;
+	}
+
+	.mathpad-modal-content .mathpad-field {
+		font-size: 2.2rem;
+		min-height: 26vh;
+		padding: 1.25rem 1.5rem;
+	}
+}
+
+.mathpad-modal-content .mathpad-field:focus-within {
+	border-color: var(--interactive-accent);
+	box-shadow: inset 0 0 0 1px var(--interactive-accent), 0 4px 12px rgba(0, 0, 0, 0.05);
+}
+
+.mathpad-modal-actions {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 0.75rem;
+}
+
+.mathpad-modal-tools {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.5rem;
+}
+
+.mathpad-action-btn {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.45rem;
+}
+
+.mathpad-btn-icon {
+	display: flex;
+}
+
+.mathpad-btn-icon svg {
+	width: var(--icon-s, 16px);
+	height: var(--icon-s, 16px);
+}
+
+.mathpad-btn-hint {
+	padding: 0 0.3em;
+	border: 0;
+	background: transparent;
+	color: inherit;
+	font-size: var(--font-ui-smaller, 0.8em);
+	opacity: 0.75;
+}
+
+.mathpad-virt-keyboard {
+	overflow: auto;
+}
+
+.mathpad-virt-keyboard > div {
+	height: 40vh;
+	width: 100vw;
+}
+
+.mathpad-modal-footer {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	align-items: center;
+	gap: 0.5rem 1rem;
+	padding-top: 0.75rem;
+	border-top: 1px solid var(--background-modifier-border);
+	color: var(--text-muted);
+	font-size: var(--font-ui-small);
+}
+
+.mathpad-modal-links {
+	display: inline-flex;
+	flex-wrap: wrap;
+	gap: 0.5rem 1rem;
+}
+
+.mathpad-modal-link {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.35rem;
+}
+
+.mathpad-modal-root .modal-header {
+	display: flex;
+	align-items: center;
+	gap: var(--size-4-2);
+}
+
+.mathpad-modal-root .modal-header .modal-title {
+	flex: 1;
+	text-align: start;
+}
+
+.mathpad-modal-root .modal-header .mathpad-modal-help {
+	margin-right: var(--size-4-6);
+}
+
+.mathpad-modal-help {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--size-2-2);
+	width: auto;
+	padding: var(--size-2-1) var(--size-4-2);
+	border-radius: var(--radius-s, 4px);
+	color: var(--text-accent);
+	font-size: var(--font-ui-small);
+	font-weight: var(--font-normal);
+}
+
+.mathpad-modal-help-icon {
+	display: flex;
+}
+
+.mathpad-modal-help-icon svg {
+	width: var(--icon-s);
+	height: var(--icon-s);
+}
+
+/* --- Inline & Block Live Preview Widgets --- */
+
+.theme-dark .mathpad-field::part(content) {
+	--_text-highlight-background-color: #1e1e1e;
+	--_contains-highlight-background-color: #1e1e1e;
+}
+
+.theme-light .mathpad-field::part(content) {
+	--_text-highlight-background-color: var(--background-modifier-hover);
+	--_contains-highlight-background-color: var(--background-modifier-hover);
+}
+
+.mathpad-cm-wrapper {
+	position: relative;
+	z-index: 3;
+	align-items: center;
+	gap: 0.125rem;
+}
+
+.mathpad-cm-wrapper:not(.inline),
+.markdown-source-view.mod-cm6 .cm-content > .mathpad-cm-wrapper:not(.inline) {
+	display: flex;
+}
+
+.mathpad-cm-wrapper.hidden {
+	display: none;
+}
+
+.mathpad-cm-wrapper.hidden .mathpad-field {
+	display: none;
+	margin: 0;
+}
+
+body.mathpad-inline-widgets-active .markdown-source-view.mod-cm6 .mathpad-cm-wrapper,
+body.mathpad-inline-widgets-active .markdown-source-view.mod-cm6 .mathpad-cm-wrapper.inline,
+body.mathpad-block-widgets-active .markdown-source-view.mod-cm6 .mathpad-cm-wrapper:not(.inline) {
+	z-index: 50;
+	isolation: isolate;
+}
+
+body.mathpad-inline-widgets-active .markdown-source-view.mod-cm6 .cm-editor span.math .MathJax,
+body.mathpad-block-widgets-active .markdown-source-view.mod-cm6 .cm-editor div.math .MathJax,
+body.mathpad-block-widgets-active .markdown-source-view.mod-cm6 .cm-editor .math-block .MathJax {
+	pointer-events: none;
+}
+
+.mathpad-cm-wrapper .mathpad-field {
+	display: block;
+	flex: 1 1 auto;
+	min-width: 0;
+	border-radius: var(--radius-m, 8px);
+	border: 1px solid var(--background-modifier-border);
+	background: var(--background-primary);
+	transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.mathpad-cm-wrapper .mathpad-field:focus-within {
+	border-color: var(--interactive-accent);
+}
+
+.mathpad-cm-wrapper.inline {
+	display: inline-flex;
+	gap: 0;
+	max-width: 100%;
+	margin: 0 0.1em;
+	padding: 0;
+	vertical-align: baseline;
+}
+
+.mathpad-cm-wrapper.inline .mathpad-field {
+	display: inline-block;
+	flex: 0 1 auto;
+	min-width: 1em;
+	max-width: 100%;
+	padding: 0 0.15em;
+	border: 0;
+	border-radius: var(--radius-s, 4px);
+	background: var(--code-background, var(--background-primary-alt));
+	font-size: inherit;
+	overflow-x: auto;
+}
+
+.mathpad-cm-wrapper.inline .mathpad-field:focus-within {
+	box-shadow: 0 0 0 1px var(--interactive-accent);
+}
+
+.mathpad-cm-wrapper.inline .mathpad-field::part(container),
+.mathpad-cm-wrapper.inline .mathpad-field::part(content) {
+	padding: 0;
+}
+
+.mathpad-cm-wrapper.inline .mathpad-field::part(virtual-keyboard-toggle),
+.mathpad-cm-wrapper.inline .mathpad-field::part(menu-toggle) {
+	display: none;
+}
+
+.mathpad-widget-buttons {
+	display: inline-flex;
+	align-items: center;
+	flex: none;
+}
+
+.mathpad-cm-wrapper .mathpad-widget-button {
+	flex: none;
+	align-self: center;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 1.75rem;
+	height: 1.75rem;
+	padding: 0;
+	border: 0;
+	border-radius: var(--radius-s, 4px);
+	background: transparent;
+	box-shadow: none;
+	color: var(--text-muted);
+	cursor: var(--cursor, pointer);
+}
+
+.mathpad-cm-wrapper .mathpad-widget-draw-button {
+	color: var(--text-accent);
+}
+
+.mathpad-cm-wrapper .mathpad-widget-button:hover {
+	background: var(--background-modifier-hover);
+	color: var(--text-accent-hover, var(--text-accent));
+}
+
+.mathpad-cm-wrapper .mathpad-widget-button svg {
+	width: 1.05rem;
+	height: 1.05rem;
+}
+
+.mathpad-cm-wrapper:not(.inline) .mathpad-field {
+	padding-right: 140px;
+}
+
+.mathpad-cm-wrapper:not(.inline) .mathpad-widget-buttons {
+	position: absolute;
+	top: 5px;
+	right: 5px;
+	gap: 4px;
+}
+
+.mathpad-cm-wrapper:not(.inline) .mathpad-widget-button {
+	width: 34px;
+	height: 34px;
+	border-radius: 8px;
+}
+
+.mathpad-cm-wrapper:not(.inline) .mathpad-widget-button svg {
+	width: 19px;
+	height: 19px;
+}
+
+@media (hover: hover) {
+	.mathpad-cm-wrapper .mathpad-widget-buttons,
+	.mathpad-cm-wrapper .mathpad-field::part(virtual-keyboard-toggle),
+	.mathpad-cm-wrapper .mathpad-field::part(menu-toggle) {
+		opacity: 0;
+		pointer-events: none;
+		transition: opacity 0.12s ease 0.1s;
+	}
+
+	.mathpad-cm-wrapper:hover .mathpad-widget-buttons,
+	.mathpad-cm-wrapper:hover .mathpad-field::part(virtual-keyboard-toggle),
+	.mathpad-cm-wrapper:hover .mathpad-field::part(menu-toggle),
+	.mathpad-widget-buttons.mathpad-menu-open,
+	.mathpad-widget-buttons.mathpad-keyboard-focus {
+		opacity: 1;
+		pointer-events: auto;
+		transition-delay: 0s;
+	}
+
+	.mathpad-cm-wrapper .mathpad-field::part(ui-menu-container) {
+		pointer-events: auto;
+	}
+
+	.mathpad-cm-wrapper.inline .mathpad-widget-buttons {
+		position: absolute;
+		top: 50%;
+		left: 100%;
+		transform: translateY(-50%);
+		padding: 0 0.1em;
+		border: 1px solid var(--background-modifier-border);
+		border-radius: var(--radius-s, 4px);
+		background: var(--background-primary);
+		box-shadow: var(--shadow-s);
+	}
+}
+
+@media (hover: none) {
+	.mathpad-cm-wrapper.inline .mathpad-widget-buttons {
+		display: none;
+	}
+
+	.mathpad-cm-wrapper.inline.mathpad-editing .mathpad-widget-buttons,
+	.mathpad-cm-wrapper.inline .mathpad-widget-buttons.mathpad-menu-open,
+	.mathpad-cm-wrapper.inline .mathpad-widget-buttons.mathpad-keyboard-focus {
+		display: inline-flex;
+	}
+}
+
+.mathpad-cm-wrapper.inline .mathpad-widget-button {
+	width: 1.3em;
+	height: 1.3em;
+	margin-left: 0.05em;
+}
+
+.mathpad-cm-wrapper.inline .mathpad-widget-button svg {
+	width: 0.95em;
+	height: 0.95em;
+}
+
+.mathpad-cm-wrapper.is-selected .mathpad-field,
+.mathpad-cm-wrapper.inline.is-selected .mathpad-field {
+	background: var(--text-selection);
+	outline: 2px solid var(--interactive-accent);
+	outline-offset: 1px;
+}
+
+.mathpad-cm-wrapper:not(.inline).is-selected .mathpad-field {
+	outline-offset: -2px;
+}
+
+body.mathpad-hide-mathjax-block .cm-editor div.math .MathJax,
+body.mathpad-hide-rendered-block .cm-editor div.math .MathJax,
+body.mathpad-hide-rendered-block .cm-editor div.callout .math-block .MathJax,
+body.mathpad-editing-block .cm-editor div.math .MathJax,
+body.mathpad-editing-block .cm-editor div.callout .math-block .MathJax {
+	display: none;
+}
+
+body.mathpad-hide-mathjax-inline .cm-editor span.math .MathJax,
+body.mathpad-hide-rendered-inline .cm-editor span.math .MathJax,
+body.mathpad-editing-inline .cm-editor span.math .MathJax,
+body.mathpad-hide-rendered-inline .cm-editor div.callout .math-inline .MathJax,
+body.mathpad-editing-inline .cm-editor div.callout .math-inline .MathJax {
+	display: none;
+}
+
+/* --- Drawing Pad Modal --- */
+
+.mathpad-draw-modal .modal {
+	width: 92vw;
+	max-width: 780px;
+}
+
+.mathpad-draw-modal .modal-content {
+	display: flex;
+	flex-direction: column;
+	gap: 0.7rem;
+}
+
+.mathpad-draw-toolbar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.45rem;
+}
+
+.mathpad-draw-spacer {
+	flex: 1;
+}
+
+.mathpad-tool-btn {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.35rem;
+}
+
+.mathpad-tool-btn.is-active {
+	border-color: var(--interactive-accent);
+	color: var(--text-accent);
+}
+
+.mathpad-draw-pad {
+	display: block;
+	width: 100%;
+	height: 270px;
+	border: 1px solid var(--background-modifier-border);
+	border-radius: var(--radius-m, 8px);
+	background: var(--background-primary);
+	color: var(--text-normal);
+	cursor: crosshair;
+	touch-action: none;
+}
+
+.mathpad-draw-tokens {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.35rem;
+	min-height: 0;
+}
+
+.mathpad-draw-tokens:empty,
+.mathpad-draw-alternatives.hidden {
+	display: none;
+}
+
+.mathpad-token-chip,
+.mathpad-alt-btn {
+	height: auto;
+	padding: 0.2rem 0.55rem;
+	border-radius: var(--radius-s, 4px);
+	font-family: var(--font-monospace);
+	font-size: var(--font-ui-small);
+}
+
+.mathpad-token-chip.is-active,
+.mathpad-alt-btn.is-selected {
+	border-color: var(--interactive-accent);
+	color: var(--text-accent);
+	font-weight: var(--font-semibold);
+}
+
+.mathpad-draw-alternatives {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.4rem;
+	padding: 0.4rem 0.6rem;
+	border-radius: var(--radius-s, 4px);
+	background: var(--background-secondary);
+}
+
+.mathpad-alt-label {
+	color: var(--text-muted);
+	font-size: var(--font-ui-smaller);
+}
+
+.mathpad-draw-preview .mathpad-field {
+	width: 100%;
+	min-height: 3.6rem;
+	padding: 0.5rem 0.75rem;
+	border: 1px solid var(--background-modifier-border);
+	border-radius: var(--radius-m, 8px);
+	background: var(--background-primary);
+	font-size: 1.45rem;
+}
+
+.mathpad-draw-hint {
+	color: var(--text-muted);
+	font-size: var(--font-ui-small);
+}
+
+.mathpad-draw-actions {
+	display: flex;
+	justify-content: flex-end;
+	gap: 0.5rem;
+}
+
+.mathpad-draw-actions button {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.4rem;
+}
+
+/* --- Formula Library --- */
+
+.mathpad-formula-search .suggestion-item.mathpad-formula-suggestion {
+	display: flex;
+	flex-direction: column;
+	gap: 0.2rem;
+	padding: 0.5rem 0.75rem;
+}
+
+.mathpad-formula-head {
+	display: flex;
+	align-items: baseline;
+	gap: 0.5rem;
+}
+
+.mathpad-formula-name {
+	font-weight: var(--font-semibold);
+}
+
+.mathpad-formula-topic {
+	font-size: var(--font-ui-smaller);
+	color: var(--text-faint);
+}
+
+.mathpad-formula-preview {
+	overflow-x: auto;
+	overflow-y: hidden;
+	color: var(--text-normal);
+}
+
+.mathpad-formula-meta {
+	font-size: var(--font-ui-smaller);
+	color: var(--text-muted);
+}
+
+/* --- Guide, Welcome & Help Modals --- */
+
+.mathpad-guide-modal .modal,
+.mathpad-help-modal .modal {
+	max-width: 660px;
+}
+
+.mathpad-guide {
+	max-height: 70vh;
+	overflow-y: auto;
+}
+
+.mathpad-guide-section {
+	display: flex;
+	gap: 0.9rem;
+	padding: 0.85rem 0;
+	border-bottom: 1px solid var(--background-modifier-border);
+}
+
+.mathpad-guide-icon {
+	flex: none;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 2.25rem;
+	height: 2.25rem;
+	border-radius: var(--radius-m, 8px);
+	background: hsla(var(--interactive-accent-hsl, 260, 80%, 60%), 0.12);
+	color: var(--text-accent);
+}
+
+.mathpad-guide-body h3 {
+	margin: 0 0 0.25rem;
+	font-size: var(--font-ui-medium);
+}
+
+.mathpad-guide-body p {
+	margin: 0 0 0.5rem;
+	color: var(--text-muted);
+}
+
+.mathpad-guide-footer {
+	padding-top: 0.85rem;
+	color: var(--text-muted);
+	font-size: var(--font-ui-smaller);
+}
+
+.mathpad-welcome-list {
+	padding-left: var(--size-4-5);
+	line-height: var(--line-height-normal);
+}
+
+.mathpad-welcome-list li + li {
+	margin-top: var(--size-4-2);
+}
+
+.mathpad-welcome-modal .setting-item {
+	border-top: none;
+}
+
+.mathpad-help-search {
+	display: flex;
+	align-items: center;
+	gap: var(--size-4-2);
+	padding: 0 var(--size-4-3);
+	border: 1px solid var(--background-modifier-border);
+	border-radius: var(--radius-m, 8px);
+	background: var(--background-primary);
+}
+
+.mathpad-help-search:focus-within {
+	border-color: var(--interactive-accent);
+}
+
+.mathpad-help-search-icon {
+	display: flex;
+	color: var(--text-muted);
+}
+
+.mathpad-help-search input[type="search"] {
+	flex: 1;
+	height: 2.4rem;
+	border: none;
+	background: transparent;
+	box-shadow: none;
+	font-size: var(--font-ui-medium);
+}
+
+.mathpad-help-results {
+	max-height: 55vh;
+	margin-top: var(--size-4-2);
+	overflow-y: auto;
+}
+
+.mathpad-help-heading {
+	padding: var(--size-4-2) var(--size-4-3) var(--size-4-1);
+	color: var(--text-muted);
+	font-size: var(--font-ui-smaller);
+	font-weight: var(--font-semibold);
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+}
+
+.mathpad-help-empty {
+	padding: var(--size-4-4) var(--size-4-3);
+	color: var(--text-muted);
+}
+
+.mathpad-help-item {
+	display: flex;
+	flex-direction: column;
+	gap: var(--size-4-1);
+	padding: var(--size-4-2) var(--size-4-3);
+	border-radius: var(--radius-s, 4px);
+	cursor: var(--cursor);
+}
+
+.mathpad-help-item.is-selected {
+	background: var(--background-modifier-hover);
+}
+
+.mathpad-help-item-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--size-4-3);
+}
+
+.mathpad-help-item-title {
+	font-weight: var(--font-semibold);
+}
+
+.mathpad-help-preview {
+	flex: none;
+	max-width: 48%;
+	overflow-x: auto;
+	overflow-y: hidden;
+	color: var(--text-normal);
+}
+
+.mathpad-help-how,
+.mathpad-help-answer {
+	color: var(--text-muted);
+	font-size: var(--font-ui-small);
+	line-height: var(--line-height-normal);
+}
+
+.mathpad-help-item-foot {
+	display: flex;
+	gap: var(--size-4-2);
+	margin-top: 0.25rem;
+}
+
+.mathpad-help-footer {
+	padding-top: var(--size-4-3);
+	margin-top: var(--size-4-2);
+	border-top: 1px solid var(--background-modifier-border);
+	color: var(--text-muted);
+	font-size: var(--font-ui-smaller);
+}
+
+.mathpad-help-tip-title {
+	font-weight: var(--font-semibold);
+}
+
+.mathpad-help-tip-link {
+	display: inline-block;
+	margin-top: var(--size-2-2);
+}
+
+/* --- Settings & Notices --- */
+
+.mathpad-settings-intro {
+	white-space: pre-wrap;
+	color: var(--text-muted);
+}
+
+.mathpad-shorthands-input {
+	min-width: 18em;
+	font-family: var(--font-monospace);
+	font-size: var(--font-ui-small);
+}
+
+.mathpad-notice-btn {
+	margin-left: var(--size-4-2);
+}

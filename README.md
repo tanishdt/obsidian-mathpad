@@ -1,0 +1,67 @@
+# MathPad for Obsidian
+
+**Visual WYSIWYG math editor, local handwriting draw-to-LaTeX pad, and offline formula library for Obsidian — 100% local, free forever, no account needed.**
+
+MathPad turns `$...$` inline math and `$$...$$` display blocks in Obsidian's Live Preview into live visual math editors powered by [MathLive](https://github.com/arnog/mathlive), includes a lightweight client-side stroke-to-LaTeX drawing pad for your laptop, and ships an offline formula library and shortcut search. Your Markdown notes always remain plain, portable LaTeX.
+
+---
+
+## Philosophy
+
+- **100% Local & Private:** Zero external servers, zero telemetry, zero network requests.
+- **Free Forever:** No accounts, no API keys, no trials, no credit limits.
+- **Lightweight:** Pure TypeScript stroke recognition and 2D spatial parsing — no heavy ML runtimes or multi-megabyte neural models.
+
+---
+
+## Features
+
+- **In-Place Visual Math Editing:** Edit inline `$...$` and block `$$...$$` formulas visually in Live Preview with fractions, roots, matrices, Greek letters, and automatic MathJax compatibility. Inline formulas match paragraph height; block formulas expand cleanly.
+- **Draw Formula on Laptop:** Sketch equations with your mouse, trackpad, or stylus directly inside Obsidian. Local stroke grouping and 2D layout parsing convert strokes into LaTeX (`\frac`, `\sqrt`, `\sum`, `\int`, superscripts, subscripts, Greek letters, operators) in milliseconds, with clickable symbol-alternative chips and live MathLive editing.
+- **Focused Editor Window & Virtual Keyboard:** Open a dedicated modal (`Add inline math`, `Add full-line math`, or click Expand next to any formula) with an on-screen symbol keyboard and `Ctrl/Cmd + Enter` insertion.
+- **Offline Formula Library:** Search 100+ built-in formulas across Algebra, Geometry, Trigonometry, Calculus, Vector Calculus, Linear Algebra, Probability & Statistics, Physics, Chemistry, Information Theory, and Machine Learning — completely offline.
+- **Quick Latex Shorthands:** Enable Quick Latex-style shorthands (`al` + Space → `\alpha`, `sq` + Space → `\sqrt{}`), define custom `key:::snippet;` rules, or import existing Quick Latex shorthands from your vault.
+- **Offline Help & Shortcut Search:** Search keyboard shortcuts, matrix commands, and typing tips offline with BM25 + synonym matching.
+- **Raw LaTeX Toggle:** Quickly switch between visual editors and raw Markdown LaTeX from the note `⋮` menu or command palette.
+
+---
+
+## Commands
+
+- **MathPad: Add full-line math** (`$$...$$`)
+- **MathPad: Add inline math** (`$...$`)
+- **MathPad: Draw formula** (opens local handwriting-to-LaTeX pad)
+- **MathPad: Find a formula** (opens offline formula library)
+- **MathPad: Show raw LaTeX in notes, or editors again**
+- **MathPad: Open the guide**
+- **MathPad: Help: how to type math**
+
+---
+
+## Installation
+
+### From Release Assets
+1. Download `main.js`, `manifest.json`, and `styles.css` from the latest release.
+2. Copy them into `<your-vault>/.obsidian/plugins/mathpad/`.
+3. Reload Obsidian and enable **MathPad** in **Settings → Community plugins**.
+
+### Building From Source
+```bash
+git clone https://github.com/tanishdt/obsidian-mathpad.git
+cd obsidian-mathpad
+npm install
+npm test
+npm run lint
+npm run build
+```
+
+---
+
+## Acknowledgements
+
+- [MathLive](https://github.com/arnog/mathlive) (MIT) — visual math input component and bundled KaTeX fonts.
+- [Obsidian Plugin API](https://github.com/obsidianmd/obsidian-api) (MIT).
+
+## License
+
+[MIT](LICENSE) © 2026 Tanish

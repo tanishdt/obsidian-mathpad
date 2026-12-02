@@ -1,0 +1,155 @@
+[
+	{
+		"id": "start-formula",
+		"basic": true,
+		"kind": "topic",
+		"title": "Start a formula",
+		"answer": "Type $…$ inside a sentence or $$…$$ on its own line in Live Preview and click it to edit visually, or run “Add inline math” / “Add full-line math” from the command palette.",
+		"keywords": "new add create insert write math equation formula inline block display dollar start",
+		"action": "add-inline",
+		"actionText": "Add a formula"
+	},
+	{
+		"id": "draw-formula",
+		"basic": true,
+		"kind": "topic",
+		"title": "Draw a formula on your laptop",
+		"answer": "Open the Draw formula pad from the MathPad ribbon icon, command palette, or the pencil button next to any formula. Sketch with your mouse, trackpad, or stylus — strokes are converted to LaTeX completely locally.",
+		"keywords": "draw handwriting sketch mouse pen trackpad stylus canvas local offline",
+		"action": "draw",
+		"actionText": "Open draw pad"
+	},
+	{
+		"id": "find-formula",
+		"basic": true,
+		"kind": "topic",
+		"title": "Insert from offline formula library",
+		"answer": "Search built-in formulas across Algebra, Calculus, Linear Algebra, Statistics, Physics, Chemistry, and ML — zero network required.",
+		"keywords": "find search library template equation physics calculus",
+		"action": "find-formula",
+		"actionText": "Find a formula"
+	},
+	{
+		"id": "fraction",
+		"basic": true,
+		"kind": "key",
+		"title": "Write a fraction",
+		"answer": "Type / inside a visual math field and the expression before the cursor becomes the numerator. Press → or Tab to leave the denominator.",
+		"latex": "\\frac{a}{b}",
+		"keys": ["/"],
+		"keywords": "fraction divide division over numerator denominator ratio slash frac"
+	},
+	{
+		"id": "power",
+		"basic": true,
+		"kind": "key",
+		"title": "Write a power or superscript",
+		"answer": "Type ^ then the exponent, like x^2. Press → or Space to return to the baseline.",
+		"latex": "x^{2}",
+		"keys": ["^"],
+		"keywords": "power exponent superscript squared cubed raise upper index"
+	},
+	{
+		"id": "subscript",
+		"basic": true,
+		"kind": "key",
+		"title": "Write a subscript or index",
+		"answer": "Type _ then the index, like x_1. Press → or Space to return to the baseline.",
+		"latex": "x_{1}",
+		"keys": ["_"],
+		"keywords": "subscript index lower underscore indices"
+	},
+	{
+		"id": "sqrt",
+		"basic": true,
+		"kind": "key",
+		"title": "Write a square root or nth root",
+		"answer": "Type sqrt (or \\sqrt) for a square root, or press Alt+V. For an nth root, press Alt+Shift+V.",
+		"latex": "\\sqrt{x}",
+		"keys": ["sqrt", "Alt+V"],
+		"macKeys": ["sqrt", "⌥V"],
+		"keywords": "square root radical sqrt cube nth"
+	},
+	{
+		"id": "greek",
+		"basic": true,
+		"kind": "shortcut",
+		"title": "Type Greek letters",
+		"answer": "Type the letter's name: alpha, beta, theta, pi, Sigma. Capitalize the first letter for uppercase Greek.",
+		"latex": "\\alpha\\ \\beta\\ \\theta\\ \\pi\\ \\Sigma",
+		"typed": ["alpha", "beta", "theta", "Sigma"],
+		"keywords": "greek letter alpha beta gamma delta theta lambda mu pi sigma omega symbol"
+	},
+	{
+		"id": "symbols",
+		"basic": true,
+		"kind": "shortcut",
+		"title": "Type symbols with ASCII shortcuts",
+		"answer": "Type natural combinations directly: >= becomes ≥, <= becomes ≤, != becomes ≠, -> becomes →, oo becomes ∞, +- becomes ±.",
+		"latex": "\\ge\\ \\le\\ \\ne\\ \\to\\ \\infty\\ \\pm",
+		"typed": [">=", "<=", "!=", "->", "oo", "+-"],
+		"keywords": "inline shortcuts symbols ascii operators arrows not equal infinity plus minus"
+	},
+	{
+		"id": "move",
+		"basic": true,
+		"kind": "key",
+		"title": "Navigate inside and out of formulas",
+		"answer": "Use Arrow keys to move in and out of fractions, roots, and exponents. Tab moves to the next placeholder; Space exits the current group; Esc returns focus to the note.",
+		"keys": ["←", "→", "Tab", "Space", "Esc"],
+		"keywords": "move navigate cursor arrow keys exit leave jump"
+	},
+	{
+		"id": "matrix",
+		"kind": "key",
+		"title": "Create and resize a matrix",
+		"answer": "Type ( or [, enter the first element, then press Alt+Tab for a new column and Alt+Enter for a new row — or right-click inside a formula to insert or edit matrices.",
+		"latex": "\\begin{pmatrix} a & b \\\\ c & d \\end{pmatrix}",
+		"keys": ["Alt+Tab", "Alt+Enter"],
+		"macKeys": ["⌥Tab", "⌥Return"],
+		"keywords": "matrix matrices array grid rows columns pmatrix bmatrix determinant"
+	},
+	{
+		"id": "multiline",
+		"kind": "key",
+		"title": "Write multi-line aligned equations",
+		"answer": "In a full-line ($$) formula, press Enter to add a new aligned row.",
+		"latex": "\\begin{aligned} a &= b + c \\\\ &= d \\end{aligned}",
+		"keys": ["Enter"],
+		"keywords": "multiline align equations system break row"
+	},
+	{
+		"id": "latex-command",
+		"kind": "key",
+		"title": "Type raw LaTeX commands directly",
+		"answer": "Type \\ followed by any LaTeX command such as \\vec, \\mathbb, \\sum, or \\int, then press Enter.",
+		"latex": "\\sum_{i=1}^{n} x_{i}",
+		"keys": ["\\"],
+		"keywords": "latex command backslash sum integral vector mathbb"
+	},
+	{
+		"id": "raw-toggle",
+		"kind": "topic",
+		"title": "Switch between visual editors and raw LaTeX",
+		"answer": "Use the note menu (⋮ → Show raw LaTeX) or run “Toggle raw LaTeX in notes” from the command palette.",
+		"keywords": "raw source latex toggle code hide visual",
+		"action": "raw-latex",
+		"actionText": "Toggle raw LaTeX"
+	},
+	{
+		"id": "shorthands",
+		"kind": "topic",
+		"title": "Use Quick Latex style shorthands",
+		"answer": "Enable Quick Latex shorthands in Settings → MathPad, then type short codes like al + Space for α or sq + Space for √. You can also import your existing Quick Latex shorthands.",
+		"keywords": "shorthand quick latex macro expand snippet import",
+		"action": "settings",
+		"actionText": "Open settings"
+	},
+	{
+		"id": "virtual-keyboard",
+		"kind": "topic",
+		"title": "Use the on-screen math keyboard",
+		"answer": "Click the keyboard icon inside a full-line formula or in the expanded MathPad window to browse numbers, operators, Greek letters, and templates visually.",
+		"keywords": "virtual keyboard on screen buttons touch symbols"
+	}
+]
