@@ -65,17 +65,24 @@ export default class MathPadPlugin extends Plugin {
 	private showRawLatex = false;
 
 	async onload(): Promise<void> {
-		await ensureMathfieldRegistered();
+		try {
+			await ensureMathfieldRegistered();
+		} catch (err) {
+			console.error("MathPad: couldn't start the math editor", err);
+			new Notice(`MathPad: couldn't start the math editor (${err instanceof Error ? err.message : String(err)})`, 15000);
+		}
 
-		const vkb = activeWindow.mathVirtualKeyboard;
-		vkb.addEventListener("virtual-keyboard-toggle", styleVirtualKeyboardInPopout);
-		vkb.addEventListener("virtual-keyboard-toggle", fitVirtualKeyboardSpace);
-		vkb.addEventListener("geometrychange", fitVirtualKeyboardSpace);
-		this.register(() => {
-			vkb.removeEventListener("virtual-keyboard-toggle", styleVirtualKeyboardInPopout);
-			vkb.removeEventListener("virtual-keyboard-toggle", fitVirtualKeyboardSpace);
-			vkb.removeEventListener("geometrychange", fitVirtualKeyboardSpace);
-		});
+		const vkb = activeWindow.mathVirtualKeyboard as typeof activeWindow.mathVirtualKeyboard | undefined | null;
+		if (vkb) {
+			vkb.addEventListener("virtual-keyboard-toggle", styleVirtualKeyboardInPopout);
+			vkb.addEventListener("virtual-keyboard-toggle", fitVirtualKeyboardSpace);
+			vkb.addEventListener("geometrychange", fitVirtualKeyboardSpace);
+			this.register(() => {
+				vkb.removeEventListener("virtual-keyboard-toggle", styleVirtualKeyboardInPopout);
+				vkb.removeEventListener("virtual-keyboard-toggle", fitVirtualKeyboardSpace);
+				vkb.removeEventListener("geometrychange", fitVirtualKeyboardSpace);
+			});
+		}
 
 		await this.loadSettings();
 		this.applyShorthands();
