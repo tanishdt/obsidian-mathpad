@@ -40,8 +40,14 @@ MathPad turns `$...$` inline math and `$$...$$` display blocks in Obsidian's Liv
 
 ## Installation
 
+### Via BRAT (Recommended)
+1. Install the **BRAT** plugin from Obsidian's Community Plugins browser and enable it.
+2. Open **Settings → BRAT** and click **Add Beta plugin**.
+3. Enter `https://github.com/tanishdt/obsidian-mathpad` (or `tanishdt/obsidian-mathpad`) and click **Add Plugin**.
+4. Enable **MathPad** in **Settings → Community plugins**.
+
 ### From Release Assets
-1. Download `main.js`, `manifest.json`, and `styles.css` from the latest release.
+1. Download `main.js`, `manifest.json`, and `styles.css` from the [latest release](https://github.com/tanishdt/obsidian-mathpad/releases/latest).
 2. Copy them into `<your-vault>/.obsidian/plugins/mathpad/`.
 3. Reload Obsidian and enable **MathPad** in **Settings → Community plugins**.
 
