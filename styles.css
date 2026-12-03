@@ -435,6 +435,16 @@ body.mathpad-editing-inline .cm-editor div.callout .math-inline .MathJax {
 	gap: 0.7rem;
 }
 
+.mathpad-text-row {
+	display: flex;
+}
+
+.mathpad-text-row .mathpad-text-input {
+	flex: 1;
+	min-width: 0;
+	font-family: var(--font-monospace);
+}
+
 .mathpad-draw-toolbar {
 	display: flex;
 	flex-wrap: wrap;

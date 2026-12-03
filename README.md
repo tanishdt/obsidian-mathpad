@@ -17,6 +17,7 @@ MathPad turns `$...$` inline math and `$$...$$` display blocks in Obsidian's Liv
 ## Features
 
 - **In-Place Visual Math Editing:** Edit inline `$...$` and block `$$...$$` formulas visually in Live Preview with fractions, roots, matrices, Greek letters, and automatic MathJax compatibility. Inline formulas match paragraph height; block formulas expand cleanly.
+- **Type It Instead:** Prefer typing to drawing? The pad has a plain-text box that converts as you type: `change in y / change in x` becomes a fraction of `\Delta y` over `\Delta x`, `(a+b)/(c+d)` becomes a proper fraction, `x^2`, `x_(i+1)`, `sqrt(x+1)`, `sum_(i=1)^n i`, Greek names (`alpha`, `theta`), `<=`, `>=`, `!=`, `+-` and `->` all work, and nested brackets are kept. Use brackets to be explicit, since `2x/3y` means `\frac{2x}{3y}`; put words in quotes to keep them as text. Everything runs locally.
 - **Draw Formula on Laptop:** Sketch equations with your mouse, trackpad, or stylus directly inside Obsidian. Local stroke grouping and 2D layout parsing convert strokes into LaTeX (`\frac`, `\sqrt`, `\sum`, `\int`, superscripts, subscripts, Greek letters, operators) in milliseconds, with clickable symbol-alternative chips and live MathLive editing.
 - **Focused Editor Window & Virtual Keyboard:** Open a dedicated modal (`Add inline math`, `Add full-line math`, or click Expand next to any formula) with an on-screen symbol keyboard and `Ctrl/Cmd + Enter` insertion.
 - **Offline Formula Library:** Search 100+ built-in formulas across Algebra, Geometry, Trigonometry, Calculus, Vector Calculus, Linear Algebra, Probability & Statistics, Physics, Chemistry, Information Theory, and Machine Learning — completely offline.
@@ -31,6 +32,7 @@ MathPad turns `$...$` inline math and `$$...$$` display blocks in Obsidian's Liv
 - **MathPad: Add full-line math** (`$$...$$`)
 - **MathPad: Add inline math** (`$...$`)
 - **MathPad: Draw formula** (opens local handwriting-to-LaTeX pad)
+- **MathPad: Type formula from text** (opens the same pad with the type-it box focused)
 - **MathPad: Find a formula** (opens offline formula library)
 - **MathPad: Show raw LaTeX in notes, or editors again**
 - **MathPad: Open the guide**

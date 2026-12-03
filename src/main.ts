@@ -106,6 +106,12 @@ export default class MathPadPlugin extends Plugin {
 		});
 
 		this.addCommand({
+			id: "type-formula",
+			name: "Type formula from text",
+			callback: () => this.drawFormulaIntoNote(true),
+		});
+
+		this.addCommand({
 			id: "find-formula",
 			name: "Find a formula",
 			callback: () => this.findFormula(),
@@ -172,6 +178,9 @@ export default class MathPadPlugin extends Plugin {
 			const menu = new Menu();
 			menu.addItem((item) =>
 				item.setTitle("Draw formula").setIcon("pencil-line").onClick(() => this.drawFormulaIntoNote())
+			);
+			menu.addItem((item) =>
+				item.setTitle("Type formula from text").setIcon("keyboard").onClick(() => this.drawFormulaIntoNote(true))
 			);
 			menu.addItem((item) =>
 				item.setTitle("Find a formula").setIcon("search").onClick(() => this.findFormula())
@@ -364,22 +373,23 @@ export default class MathPadPlugin extends Plugin {
 		this.openEditorModal(editor, inline);
 	}
 
-	openDrawPad(target: FormulaTarget): void {
+	openDrawPad(target: FormulaTarget, focusText = false): void {
 		new DrawModal(this.app, {
 			settings: this.settings,
 			target,
+			focusText,
 			fallback: () => this.noteFormulaTarget(),
 			onSettingsChange: () => void this.saveSettings(),
 		}).open();
 	}
 
-	drawFormulaIntoNote(): void {
+	drawFormulaIntoNote(focusText = false): void {
 		const target = this.noteFormulaTarget();
 		if (!target) {
-			new Notice("Open a Markdown note first so the drawn formula has somewhere to go.");
+			new Notice("Open a Markdown note first so the formula has somewhere to go.");
 			return;
 		}
-		this.openDrawPad(target);
+		this.openDrawPad(target, focusText);
 	}
 
 	findFormula(editor?: Editor): void {
