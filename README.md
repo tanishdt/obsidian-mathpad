@@ -1,8 +1,8 @@
 # MathPad for Obsidian
 
-**Visual WYSIWYG math editor, local handwriting draw-to-LaTeX pad, and offline formula library for Obsidian — 100% local, free forever, no account needed.**
+**Type plain text and get a formula, draw it by hand, or search an offline library, with a visual WYSIWYG math editor for Obsidian — 100% local, free forever, no account needed.**
 
-MathPad turns `$...$` inline math and `$$...$$` display blocks in Obsidian's Live Preview into live visual math editors powered by [MathLive](https://github.com/arnog/mathlive), includes a lightweight client-side stroke-to-LaTeX drawing pad for your laptop, and ships an offline formula library and shortcut search. Your Markdown notes always remain plain, portable LaTeX.
+MathPad lets you type plain text such as `change in y / change in x` and get a proper formula, sketch equations with a lightweight client-side drawing pad, and search an offline formula library. It also turns `$...$` inline math and `$$...$$` display blocks in Obsidian's Live Preview into live visual math editors powered by [MathLive](https://github.com/arnog/mathlive), plus shortcut search. Your Markdown notes always remain plain, portable LaTeX.
 
 ---
 
@@ -16,11 +16,11 @@ MathPad turns `$...$` inline math and `$$...$$` display blocks in Obsidian's Liv
 
 ## Features
 
-- **In-Place Visual Math Editing:** Edit inline `$...$` and block `$$...$$` formulas visually in Live Preview with fractions, roots, matrices, Greek letters, and automatic MathJax compatibility. Inline formulas match paragraph height; block formulas expand cleanly.
-- **Type It Instead:** Prefer typing to drawing? The pad has a plain-text box that converts as you type: `change in y / change in x` becomes a fraction of `\Delta y` over `\Delta x`, `(a+b)/(c+d)` becomes a proper fraction, `x^2`, `x_(i+1)`, `sqrt(x+1)`, `sum_(i=1)^n i`, Greek names (`alpha`, `theta`), `<=`, `>=`, `!=`, `+-` and `->` all work, and nested brackets are kept. Use brackets to be explicit, since `2x/3y` means `\frac{2x}{3y}`; put words in quotes to keep them as text. Everything runs locally.
+- **Text to Formula:** The pad opens with a Type it box that converts plain text as you type: `change in y / change in x` becomes a fraction of `\Delta y` over `\Delta x`, `(a+b)/(c+d)` becomes a proper fraction, `x^2`, `x_(i+1)`, `sqrt(x+1)`, `sum_(i=1)^n i`, Greek names (`alpha`, `theta`), `<=`, `>=`, `!=`, `+-` and `->` all work, and nested brackets are kept. Use brackets to be explicit, since `2x/3y` means `\frac{2x}{3y}`; put words in quotes to keep them as text. Everything runs locally.
 - **Draw Formula on Laptop:** Sketch equations with your mouse, trackpad, or stylus directly inside Obsidian. Local stroke grouping and 2D layout parsing convert strokes into LaTeX (`\frac`, `\sqrt`, `\sum`, `\int`, superscripts, subscripts, Greek letters, operators) in milliseconds, with clickable symbol-alternative chips and live MathLive editing.
-- **Focused Editor Window & Virtual Keyboard:** Open a dedicated modal (`Add inline math`, `Add full-line math`, or click Expand next to any formula) with an on-screen symbol keyboard and `Ctrl/Cmd + Enter` insertion.
 - **Offline Formula Library:** Search 100+ built-in formulas across Algebra, Geometry, Trigonometry, Calculus, Vector Calculus, Linear Algebra, Probability & Statistics, Physics, Chemistry, Information Theory, and Machine Learning — completely offline.
+- **In-Place Visual Math Editing:** Edit inline `$...$` and block `$$...$$` formulas visually in Live Preview with fractions, roots, matrices, Greek letters, and automatic MathJax compatibility. Inline formulas match paragraph height; block formulas expand cleanly.
+- **Focused Editor Window & Virtual Keyboard:** Open a dedicated modal (`Add inline math`, `Add full-line math`, or click Expand next to any formula) with an on-screen symbol keyboard and `Ctrl/Cmd + Enter` insertion.
 - **Quick Latex Shorthands:** Enable Quick Latex-style shorthands (`al` + Space → `\alpha`, `sq` + Space → `\sqrt{}`), define custom `key:::snippet;` rules, or import existing Quick Latex shorthands from your vault.
 - **Offline Help & Shortcut Search:** Search keyboard shortcuts, matrix commands, and typing tips offline with BM25 + synonym matching.
 - **Raw LaTeX Toggle:** Quickly switch between visual editors and raw Markdown LaTeX from the note `⋮` menu or command palette.
@@ -31,8 +31,8 @@ MathPad turns `$...$` inline math and `$$...$$` display blocks in Obsidian's Liv
 
 - **MathPad: Add full-line math** (`$$...$$`)
 - **MathPad: Add inline math** (`$...$`)
+- **MathPad: Type formula from text** (opens the pad with the Type it box focused)
 - **MathPad: Draw formula** (opens local handwriting-to-LaTeX pad)
-- **MathPad: Type formula from text** (opens the same pad with the type-it box focused)
 - **MathPad: Find a formula** (opens offline formula library)
 - **MathPad: Show raw LaTeX in notes, or editors again**
 - **MathPad: Open the guide**

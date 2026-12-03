@@ -435,6 +435,31 @@ body.mathpad-editing-inline .cm-editor div.callout .math-inline .MathJax {
 	gap: 0.7rem;
 }
 
+.mathpad-text-section {
+	display: flex;
+	flex-direction: column;
+	gap: 0.4rem;
+	padding: 0.7rem 0.8rem;
+	border: 1px solid var(--interactive-accent);
+	border-radius: var(--radius-m, 8px);
+	background: var(--background-secondary);
+}
+
+.mathpad-section-label {
+	display: flex;
+	align-items: center;
+	gap: 0.4rem;
+	font-weight: var(--font-semibold);
+	color: var(--text-normal);
+}
+
+.mathpad-section-sub {
+	margin-left: 0.3rem;
+	font-weight: var(--font-normal);
+	font-size: var(--font-ui-smaller);
+	color: var(--text-muted);
+}
+
 .mathpad-text-row {
 	display: flex;
 }
@@ -442,6 +467,8 @@ body.mathpad-editing-inline .cm-editor div.callout .math-inline .MathJax {
 .mathpad-text-row .mathpad-text-input {
 	flex: 1;
 	min-width: 0;
+	height: 2.4rem;
+	font-size: var(--font-ui-medium);
 	font-family: var(--font-monospace);
 }
 

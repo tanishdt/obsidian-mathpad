@@ -100,15 +100,15 @@ export default class MathPadPlugin extends Plugin {
 		});
 
 		this.addCommand({
-			id: "draw-formula",
-			name: "Draw formula",
-			callback: () => this.drawFormulaIntoNote(),
-		});
-
-		this.addCommand({
 			id: "type-formula",
 			name: "Type formula from text",
 			callback: () => this.drawFormulaIntoNote(true),
+		});
+
+		this.addCommand({
+			id: "draw-formula",
+			name: "Draw formula",
+			callback: () => this.drawFormulaIntoNote(),
 		});
 
 		this.addCommand({
@@ -159,6 +159,13 @@ export default class MathPadPlugin extends Plugin {
 			this.app.workspace.on("editor-menu", (menu, editor) => {
 				menu.addItem((item) =>
 					item
+						.setTitle("Type formula from text")
+						.setIcon("keyboard")
+						.setSection("insert")
+						.onClick(() => this.drawFormulaIntoNote(true))
+				);
+				menu.addItem((item) =>
+					item
 						.setTitle("Draw formula")
 						.setIcon("pencil-line")
 						.setSection("insert")
@@ -177,10 +184,10 @@ export default class MathPadPlugin extends Plugin {
 		this.addRibbonIcon("sigma", "MathPad", (event) => {
 			const menu = new Menu();
 			menu.addItem((item) =>
-				item.setTitle("Draw formula").setIcon("pencil-line").onClick(() => this.drawFormulaIntoNote())
+				item.setTitle("Type formula from text").setIcon("keyboard").onClick(() => this.drawFormulaIntoNote(true))
 			);
 			menu.addItem((item) =>
-				item.setTitle("Type formula from text").setIcon("keyboard").onClick(() => this.drawFormulaIntoNote(true))
+				item.setTitle("Draw formula").setIcon("pencil-line").onClick(() => this.drawFormulaIntoNote())
 			);
 			menu.addItem((item) =>
 				item.setTitle("Find a formula").setIcon("search").onClick(() => this.findFormula())
@@ -245,7 +252,8 @@ export default class MathPadPlugin extends Plugin {
 					this.app,
 					() => this.openEditorFromActiveNote(false),
 					() => this.drawFormulaIntoNote(),
-					() => this.openGuide()
+					() => this.openGuide(),
+					() => this.drawFormulaIntoNote(true)
 				).open();
 			}
 			void this.offerQuickLatexImport();
@@ -415,6 +423,7 @@ export default class MathPadPlugin extends Plugin {
 	openGuide(): void {
 		new GuideModal(this.app, {
 			addFormula: () => this.openEditorFromActiveNote(false),
+			typeFormula: () => this.drawFormulaIntoNote(true),
 			drawFormula: () => this.drawFormulaIntoNote(),
 			findFormula: () => this.findFormula(),
 			openHelp: () => this.openHelp(),
@@ -429,6 +438,8 @@ export default class MathPadPlugin extends Plugin {
 					switch (action) {
 						case "add-inline":
 							return this.openEditorFromActiveNote(true);
+						case "type":
+							return this.drawFormulaIntoNote(true);
 						case "draw":
 							return this.drawFormulaIntoNote();
 						case "find-formula":
@@ -556,7 +567,7 @@ interface SettingGroup {
 }
 
 const SETTINGS_INTRO =
-	"MathPad is 100% local, free forever, and requires no account. Edit math visually in Live Preview, draw equations on your laptop, or insert formulas from the offline library.";
+	"MathPad is 100% local, free forever, and requires no account. Edit math visually in Live Preview, type plain text and get a formula, draw equations on your laptop, or insert formulas from the offline library.";
 
 export class MathPadSettingTab extends PluginSettingTab {
 	constructor(app: App, private readonly plugin: MathPadPlugin) {

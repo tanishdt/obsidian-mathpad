@@ -10,6 +10,16 @@
 		"actionText": "Add a formula"
 	},
 	{
+		"id": "type-formula",
+		"basic": true,
+		"kind": "topic",
+		"title": "Type a formula as plain text",
+		"answer": "Open the Draw formula pad and use the box at the top, or run “Type formula from text”. Write change in y / change in x, (a+b)/(c+d), x^2, x_(i+1), sqrt(x+1), alpha, <=, ->. Slash makes a fraction, brackets group, and the formula updates as you type. Press Enter to insert.",
+		"keywords": "type text plain words convert fraction slash delta change in brackets numerator denominator keyboard",
+		"action": "type",
+		"actionText": "Type a formula"
+	},
+	{
 		"id": "draw-formula",
 		"basic": true,
 		"kind": "topic",
@@ -18,16 +28,6 @@
 		"keywords": "draw handwriting sketch mouse pen trackpad stylus canvas local offline",
 		"action": "draw",
 		"actionText": "Open draw pad"
-	},
-	{
-		"id": "type-formula",
-		"basic": true,
-		"kind": "topic",
-		"title": "Type a formula as plain text",
-		"answer": "Open the Draw formula pad and use the box at the top, or run “Type formula from text”. Write change in y / change in x, (a+b)/(c+d), x^2, x_(i+1), sqrt(x+1), alpha, <=, ->. Slash makes a fraction, brackets group, and the formula updates as you type. Press Enter to insert.",
-		"keywords": "type text plain words convert fraction slash delta change in brackets numerator denominator keyboard",
-		"action": "draw",
-		"actionText": "Open the pad"
 	},
 	{
 		"id": "find-formula",
@@ -46,7 +46,9 @@
 		"title": "Write a fraction",
 		"answer": "Type / inside a visual math field and the expression before the cursor becomes the numerator. Press → or Tab to leave the denominator.",
 		"latex": "\\frac{a}{b}",
-		"keys": ["/"],
+		"keys": [
+			"/"
+		],
 		"keywords": "fraction divide division over numerator denominator ratio slash frac"
 	},
 	{
@@ -56,7 +58,9 @@
 		"title": "Write a power or superscript",
 		"answer": "Type ^ then the exponent, like x^2. Press → or Space to return to the baseline.",
 		"latex": "x^{2}",
-		"keys": ["^"],
+		"keys": [
+			"^"
+		],
 		"keywords": "power exponent superscript squared cubed raise upper index"
 	},
 	{
@@ -66,7 +70,9 @@
 		"title": "Write a subscript or index",
 		"answer": "Type _ then the index, like x_1. Press → or Space to return to the baseline.",
 		"latex": "x_{1}",
-		"keys": ["_"],
+		"keys": [
+			"_"
+		],
 		"keywords": "subscript index lower underscore indices"
 	},
 	{
@@ -76,8 +82,14 @@
 		"title": "Write a square root or nth root",
 		"answer": "Type sqrt (or \\sqrt) for a square root, or press Alt+V. For an nth root, press Alt+Shift+V.",
 		"latex": "\\sqrt{x}",
-		"keys": ["sqrt", "Alt+V"],
-		"macKeys": ["sqrt", "⌥V"],
+		"keys": [
+			"sqrt",
+			"Alt+V"
+		],
+		"macKeys": [
+			"sqrt",
+			"⌥V"
+		],
 		"keywords": "square root radical sqrt cube nth"
 	},
 	{
@@ -87,7 +99,12 @@
 		"title": "Type Greek letters",
 		"answer": "Type the letter's name: alpha, beta, theta, pi, Sigma. Capitalize the first letter for uppercase Greek.",
 		"latex": "\\alpha\\ \\beta\\ \\theta\\ \\pi\\ \\Sigma",
-		"typed": ["alpha", "beta", "theta", "Sigma"],
+		"typed": [
+			"alpha",
+			"beta",
+			"theta",
+			"Sigma"
+		],
 		"keywords": "greek letter alpha beta gamma delta theta lambda mu pi sigma omega symbol"
 	},
 	{
@@ -97,7 +114,14 @@
 		"title": "Type symbols with ASCII shortcuts",
 		"answer": "Type natural combinations directly: >= becomes ≥, <= becomes ≤, != becomes ≠, -> becomes →, oo becomes ∞, +- becomes ±.",
 		"latex": "\\ge\\ \\le\\ \\ne\\ \\to\\ \\infty\\ \\pm",
-		"typed": [">=", "<=", "!=", "->", "oo", "+-"],
+		"typed": [
+			">=",
+			"<=",
+			"!=",
+			"->",
+			"oo",
+			"+-"
+		],
 		"keywords": "inline shortcuts symbols ascii operators arrows not equal infinity plus minus"
 	},
 	{
@@ -106,7 +130,13 @@
 		"kind": "key",
 		"title": "Navigate inside and out of formulas",
 		"answer": "Use Arrow keys to move in and out of fractions, roots, and exponents. Tab moves to the next placeholder; Space exits the current group; Esc returns focus to the note.",
-		"keys": ["←", "→", "Tab", "Space", "Esc"],
+		"keys": [
+			"←",
+			"→",
+			"Tab",
+			"Space",
+			"Esc"
+		],
 		"keywords": "move navigate cursor arrow keys exit leave jump"
 	},
 	{
@@ -115,8 +145,14 @@
 		"title": "Create and resize a matrix",
 		"answer": "Type ( or [, enter the first element, then press Alt+Tab for a new column and Alt+Enter for a new row — or right-click inside a formula to insert or edit matrices.",
 		"latex": "\\begin{pmatrix} a & b \\\\ c & d \\end{pmatrix}",
-		"keys": ["Alt+Tab", "Alt+Enter"],
-		"macKeys": ["⌥Tab", "⌥Return"],
+		"keys": [
+			"Alt+Tab",
+			"Alt+Enter"
+		],
+		"macKeys": [
+			"⌥Tab",
+			"⌥Return"
+		],
 		"keywords": "matrix matrices array grid rows columns pmatrix bmatrix determinant"
 	},
 	{
@@ -125,7 +161,9 @@
 		"title": "Write multi-line aligned equations",
 		"answer": "In a full-line ($$) formula, press Enter to add a new aligned row.",
 		"latex": "\\begin{aligned} a &= b + c \\\\ &= d \\end{aligned}",
-		"keys": ["Enter"],
+		"keys": [
+			"Enter"
+		],
 		"keywords": "multiline align equations system break row"
 	},
 	{
@@ -134,7 +172,9 @@
 		"title": "Type raw LaTeX commands directly",
 		"answer": "Type \\ followed by any LaTeX command such as \\vec, \\mathbb, \\sum, or \\int, then press Enter.",
 		"latex": "\\sum_{i=1}^{n} x_{i}",
-		"keys": ["\\"],
+		"keys": [
+			"\\"
+		],
 		"keywords": "latex command backslash sum integral vector mathbb"
 	},
 	{

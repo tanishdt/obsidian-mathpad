@@ -48,11 +48,15 @@ export class DrawModal extends Modal {
 	}
 
 	onOpen(): void {
-		this.setTitle("Draw or type formula");
+		this.setTitle("Type or draw formula");
 		this.modalEl.addClass("mathpad-draw-modal");
 		const { contentEl } = this;
 
 		this.initTextRow(contentEl);
+
+		const drawLabel = contentEl.createDiv({ cls: "mathpad-section-label" });
+		setIcon(drawLabel.createSpan({ cls: "mathpad-btn-icon" }), "pencil-line");
+		drawLabel.createSpan({ text: "Or draw it" });
 
 		const toolbar = contentEl.createDiv({ cls: "mathpad-draw-toolbar" });
 		const makeToolBtn = (label: string, icon: string, onClick: () => void) => {
@@ -130,12 +134,17 @@ export class DrawModal extends Modal {
 	}
 
 	private initTextRow(contentEl: HTMLElement): void {
-		const row = contentEl.createDiv({ cls: "mathpad-text-row" });
+		const section = contentEl.createDiv({ cls: "mathpad-text-section" });
+		const label = section.createDiv({ cls: "mathpad-section-label" });
+		setIcon(label.createSpan({ cls: "mathpad-btn-icon" }), "keyboard");
+		label.createSpan({ text: "Type it" });
+		label.createSpan({ cls: "mathpad-section-sub", text: "plain text becomes a formula as you type" });
+		const row = section.createDiv({ cls: "mathpad-text-row" });
 		const input = row.createEl("input", {
 			cls: "mathpad-text-input",
 			attr: {
 				type: "text",
-				placeholder: "Or type it: change in y / change in x, (a+b)/(c+d), x^2, sqrt(x)",
+				placeholder: "Try: change in y / change in x, or (a+b)/(c+d), or x^2 + sqrt(x+1)",
 				"aria-label": "Type a formula as plain text",
 				spellcheck: "false",
 				autocomplete: "off",

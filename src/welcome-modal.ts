@@ -5,7 +5,8 @@ export class WelcomeModal extends Modal {
 		app: App,
 		private readonly tryEditor: () => void,
 		private readonly openDraw: () => void,
-		private readonly openGuide: () => void
+		private readonly openGuide: () => void,
+		private readonly openType: () => void
 	) {
 		super(app);
 	}
@@ -24,12 +25,16 @@ export class WelcomeModal extends Modal {
 		};
 
 		addItem(
-			"Edit formulas visually.",
-			"Click any $…$ or $$…$$ equation in Live Preview and edit it directly — your notes stay plain LaTeX."
+			"Type it, get a formula.",
+			"Write change in y / change in x or (a+b)/(c+d) as plain text and MathPad builds the fraction, brackets and symbols for you."
 		);
 		addItem(
-			"Draw formulas on your laptop.",
+			"Or draw it on your laptop.",
 			"Sketch math with your mouse, trackpad, or stylus and turn strokes into LaTeX locally with zero external servers."
+		);
+		addItem(
+			"Edit formulas visually.",
+			"Click any $…$ or $$…$$ equation in Live Preview and edit it directly — your notes stay plain LaTeX."
 		);
 		addItem(
 			"100% local and free forever.",
@@ -44,6 +49,12 @@ export class WelcomeModal extends Modal {
 				})
 			)
 			.addButton((btn) =>
+				btn.setButtonText("Try the editor").onClick(() => {
+					this.close();
+					this.tryEditor();
+				})
+			)
+			.addButton((btn) =>
 				btn.setButtonText("Draw a formula").onClick(() => {
 					this.close();
 					this.openDraw();
@@ -51,11 +62,11 @@ export class WelcomeModal extends Modal {
 			)
 			.addButton((btn) =>
 				btn
-					.setButtonText("Try the editor")
+					.setButtonText("Type a formula")
 					.setCta()
 					.onClick(() => {
 						this.close();
-						this.tryEditor();
+						this.openType();
 					})
 			);
 	}

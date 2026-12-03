@@ -2,6 +2,7 @@ import { App, Modal, setIcon } from "obsidian";
 
 export interface GuideActions {
 	addFormula(): void;
+	typeFormula(): void;
 	drawFormula(): void;
 	findFormula(): void;
 	openHelp(): void;
@@ -41,27 +42,33 @@ export class GuideModal extends Modal {
 		};
 
 		section(
-			"square-function",
-			"Edit formulas visually in place",
-			"Click any $…$ or $$…$$ equation in Live Preview to edit fractions, roots, matrices, and Greek letters visually while your note stays clean Markdown LaTeX."
+			"keyboard",
+			"Type plain text, get a formula",
+			"Write change in y / change in x, (a+b)/(c+d), x^2 or sqrt(x+1) and MathPad turns it into a proper formula as you type: slashes become fractions, brackets nest, and Greek names become symbols.",
+			{ text: "Type a formula", run: () => this.actions.typeFormula(), cta: true }
 		);
 		section(
 			"pencil-line",
 			"Draw formulas locally on your laptop",
 			"Sketch math with your mouse, trackpad, or stylus. Stroke recognition and 2D layout parsing run completely on your device with zero cloud calls.",
-			{ text: "Open draw pad", run: () => this.actions.drawFormula(), cta: true }
-		);
-		section(
-			"plus-square",
-			"Focused editor and virtual math keyboard",
-			"Open a larger math workspace with an on-screen symbol keyboard via “Add inline math” or “Add full-line math”, or click the expand icon next to any formula.",
-			{ text: "Add a formula", run: () => this.actions.addFormula() }
+			{ text: "Open draw pad", run: () => this.actions.drawFormula() }
 		);
 		section(
 			"search",
 			"Offline formula library",
 			"Search built-in formulas across Algebra, Calculus, Linear Algebra, Statistics, Physics, Chemistry, and ML — works offline forever.",
 			{ text: "Find a formula", run: () => this.actions.findFormula() }
+		);
+		section(
+			"square-function",
+			"Edit formulas visually in place",
+			"Click any $…$ or $$…$$ equation in Live Preview to edit fractions, roots, matrices, and Greek letters visually while your note stays clean Markdown LaTeX."
+		);
+		section(
+			"plus-square",
+			"Focused editor and virtual math keyboard",
+			"Open a larger math workspace with an on-screen symbol keyboard via “Add inline math” or “Add full-line math”, or click the expand icon next to any formula.",
+			{ text: "Add a formula", run: () => this.actions.addFormula() }
 		);
 		section(
 			"zap",

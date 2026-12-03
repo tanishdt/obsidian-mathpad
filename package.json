@@ -1,7 +1,7 @@
 {
 	"name": "obsidian-mathpad",
-	"version": "1.0.1",
-	"description": "Visual WYSIWYG math editor, local handwriting draw-to-LaTeX pad, and offline formula library for Obsidian — 100% local, free forever, no account needed.",
+	"version": "1.0.2",
+	"description": "Text-to-formula, handwriting draw-to-LaTeX and offline formula library with a visual WYSIWYG math editor for Obsidian — 100% local, free forever, no account needed.",
 	"main": "main.js",
 	"scripts": {
 		"dev": "node esbuild.config.mjs",

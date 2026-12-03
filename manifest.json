@@ -1,9 +1,9 @@
 {
 	"id": "mathpad",
 	"name": "MathPad",
-	"version": "1.0.1",
+	"version": "1.0.2",
 	"minAppVersion": "1.1.0",
-	"description": "Visual LaTeX math editor, local handwriting draw-to-LaTeX pad, and offline formula library — 100% local, free forever, no account needed.",
+	"description": "Type plain text to get formulas, draw them by hand, or search an offline library, with a visual LaTeX math editor — 100% local, free forever, no account needed.",
 	"author": "Tanish",
 	"authorUrl": "https://github.com/tanishdt",
 	"isDesktopOnly": false
