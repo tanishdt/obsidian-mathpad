@@ -20,6 +20,16 @@
 		"actionText": "Open draw pad"
 	},
 	{
+		"id": "type-formula",
+		"basic": true,
+		"kind": "topic",
+		"title": "Type a formula as plain text",
+		"answer": "Open the Draw formula pad and use the box at the top, or run “Type formula from text”. Write change in y / change in x, (a+b)/(c+d), x^2, x_(i+1), sqrt(x+1), alpha, <=, ->. Slash makes a fraction, brackets group, and the formula updates as you type. Press Enter to insert.",
+		"keywords": "type text plain words convert fraction slash delta change in brackets numerator denominator keyboard",
+		"action": "draw",
+		"actionText": "Open the pad"
+	},
+	{
 		"id": "find-formula",
 		"basic": true,
 		"kind": "topic",

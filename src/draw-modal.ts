@@ -10,12 +10,15 @@ import {
 import { createMathfield, type FormulaTarget } from "./mathfield";
 import { toMathJaxLatex } from "./mathjax-compat";
 import type { MathPadSettings } from "./settings";
+import { textToLatex } from "./text-to-latex";
 
 export interface DrawModalOptions {
 	settings: MathPadSettings;
 	target: FormulaTarget;
 	fallback?: () => FormulaTarget | null;
 	onSettingsChange?: () => void;
+	/** Start with the cursor in the type-it box instead of the drawing pad. */
+	focusText?: boolean;
 }
 
 const AUTO_RECOGNIZE_DELAY_MS = 450;
@@ -34,6 +37,8 @@ export class DrawModal extends Modal {
 	private undoBtn?: HTMLButtonElement;
 	private redoBtn?: HTMLButtonElement;
 	private guideBtn?: HTMLButtonElement;
+	private textInput?: HTMLInputElement;
+	private textDrivesField = false;
 	private timer: number | null = null;
 	private activeTokenId: string | null = null;
 	private readonly onResize = () => this.redraw();
@@ -43,9 +48,11 @@ export class DrawModal extends Modal {
 	}
 
 	onOpen(): void {
-		this.setTitle("Draw formula");
+		this.setTitle("Draw or type formula");
 		this.modalEl.addClass("mathpad-draw-modal");
 		const { contentEl } = this;
+
+		this.initTextRow(contentEl);
 
 		const toolbar = contentEl.createDiv({ cls: "mathpad-draw-toolbar" });
 		const makeToolBtn = (label: string, icon: string, onClick: () => void) => {
@@ -116,6 +123,48 @@ export class DrawModal extends Modal {
 
 		contentEl.win.addEventListener("resize", this.onResize);
 		contentEl.win.requestAnimationFrame(() => this.redraw());
+		if (this.options.focusText) {
+			contentEl.win.setTimeout(() => this.textInput?.focus(), 50);
+		}
+		this.updateButtons();
+	}
+
+	private initTextRow(contentEl: HTMLElement): void {
+		const row = contentEl.createDiv({ cls: "mathpad-text-row" });
+		const input = row.createEl("input", {
+			cls: "mathpad-text-input",
+			attr: {
+				type: "text",
+				placeholder: "Or type it: change in y / change in x, (a+b)/(c+d), x^2, sqrt(x)",
+				"aria-label": "Type a formula as plain text",
+				spellcheck: "false",
+				autocomplete: "off",
+			},
+		});
+		this.textInput = input;
+		input.addEventListener("input", () => this.applyTypedText());
+		input.addEventListener("keydown", (event) => {
+			if (event.key === "Enter" && !event.isComposing) {
+				event.preventDefault();
+				this.insert();
+			}
+		});
+	}
+
+	private applyTypedText(): void {
+		const text = this.textInput?.value ?? "";
+		if (!this.mathfield) {
+			return;
+		}
+		if (text.trim()) {
+			this.cancelTimer();
+			this.textDrivesField = true;
+			this.mathfield.value = textToLatex(text);
+			this.statusEl?.setText("Typed text is converted as you go. Use brackets to group, and / for fractions.");
+		} else if (this.textDrivesField) {
+			this.textDrivesField = false;
+			this.mathfield.value = "";
+		}
 		this.updateButtons();
 	}
 
@@ -317,6 +366,10 @@ export class DrawModal extends Modal {
 			return;
 		}
 		const result = recognizeStrokes(this.strokes);
+		this.textDrivesField = false;
+		if (this.textInput) {
+			this.textInput.value = "";
+		}
 		this.tokens = result.tokens;
 		this.activeTokenId = null;
 		if (this.mathfield) {
