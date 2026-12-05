@@ -797,3 +797,26 @@ body.mathpad-editing-inline .cm-editor div.callout .math-inline .MathJax {
 .mathpad-notice-btn {
 	margin-left: var(--size-4-2);
 }
+
+.mathpad-equation-suggestion {
+	display: flex;
+	align-items: center;
+	gap: var(--size-4-2);
+}
+
+.mathpad-equation-hint {
+	flex: 1;
+	color: var(--text-muted);
+	font-size: var(--font-ui-smaller);
+}
+
+.mathpad-equation-popup {
+	padding: 0 var(--size-4-2);
+	border-radius: var(--radius-s);
+	cursor: pointer;
+}
+
+.mathpad-equation-popup:hover {
+	background: var(--background-modifier-hover);
+	color: var(--text-accent);
+}

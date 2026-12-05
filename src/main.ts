@@ -14,6 +14,7 @@ import {
 } from "obsidian";
 import { DrawModal } from "./draw-modal";
 import { MathPadEditorModal } from "./editor-modal";
+import { convertToEquation, EquationSuggest } from "./equation-suggest";
 import { registerBundledMathFonts } from "./fonts";
 import { FormulaLibraryModal } from "./formula-library";
 import { GuideModal } from "./guide-modal";
@@ -97,6 +98,25 @@ export default class MathPadPlugin extends Plugin {
 			id: "open-modal-inline",
 			name: "Add inline math",
 			editorCallback: (editor: Editor) => this.openEditorModal(editor, true),
+		});
+
+		const equationPopup = (editor: Editor) => this.openEditorModal(editor, false);
+		const equations = new EquationSuggest(this.app, () => this.settings.equationSlash, equationPopup);
+		this.registerEditorSuggest(equations);
+		this.app.workspace.onLayoutReady(() => equations.prioritise());
+		this.registerEvent(this.app.workspace.on("layout-change", () => equations.prioritise()));
+		this.registerEvent(this.app.workspace.on("active-leaf-change", () => equations.prioritise()));
+
+		this.addCommand({
+			id: "convert-to-equation",
+			name: "Convert line or selection to equation",
+			editorCallback: (editor: Editor) => convertToEquation(editor, { mode: "line" }, () => equationPopup(editor)),
+		});
+
+		this.addCommand({
+			id: "convert-paragraph-to-equation",
+			name: "Convert paragraph to equation",
+			editorCallback: (editor: Editor) => convertToEquation(editor, { mode: "block" }, () => equationPopup(editor)),
 		});
 
 		this.addCommand({
@@ -639,6 +659,16 @@ export class MathPadSettingTab extends PluginSettingTab {
 						addControl: (setting) => {
 							setting.addButton((btn) => btn.setButtonText("Open help").onClick(() => this.plugin.openHelp()));
 						},
+					},
+				],
+			},
+			{
+				heading: "Slash command",
+				rows: [
+					{
+						name: "Type /equation",
+						desc: "Turn the current line into an equation block without opening a window.",
+						addControl: toggle("equationSlash"),
 					},
 				],
 			},

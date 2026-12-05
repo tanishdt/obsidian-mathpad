@@ -27,7 +27,31 @@ MathPad lets you type plain text such as `change in y / change in x` and get a p
 
 ---
 
+## /equation
+
+Type your math in plain text, add `/equation` and press Enter. The line becomes a `$$` block and you keep typing on the keyboard, with no window to open.
+
+`change in y / change in x /equation` becomes:
+
+```latex
+$$
+\frac{\Delta y}{\Delta x}
+$$
+```
+
+- `/equation` on an empty line starts a blank equation.
+- `/equation block` converts the whole paragraph, with several lines aligned on `=`.
+- Click the ↗ arrow beside the command to open the popup editor straight away. An existing formula can be opened with its Expand button.
+- The text on the line is read as math, so keep ordinary sentences on another line. Undo with `Ctrl/Cmd + Z`.
+- In a table you get inline `$ $` math.
+- Other `/` menus built on Obsidian's editor suggestions are combined into the same list. This uses an undocumented Obsidian list, so it may not work with every plugin.
+
+---
+
 ## Commands
+
+- **MathPad: Convert line or selection to equation**
+- **MathPad: Convert paragraph to equation**
 
 - **MathPad: Add full-line math** (`$$...$$`)
 - **MathPad: Add inline math** (`$...$`)

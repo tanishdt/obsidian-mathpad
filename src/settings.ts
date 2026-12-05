@@ -7,6 +7,7 @@ export interface MathPadSettings {
 	immediateInlineUpdate: boolean;
 	arrowKeyNavigation: boolean;
 	editOnlyAtCursor: boolean;
+	equationSlash: boolean;
 	shorthandPreset: boolean;
 	shorthands: string;
 	shorthandsInSource: "auto" | "on" | "off";
@@ -27,6 +28,7 @@ export const DEFAULT_SETTINGS: MathPadSettings = {
 	immediateInlineUpdate: true,
 	arrowKeyNavigation: true,
 	editOnlyAtCursor: false,
+	equationSlash: true,
 	shorthandPreset: false,
 	shorthands: "",
 	shorthandsInSource: "auto",
