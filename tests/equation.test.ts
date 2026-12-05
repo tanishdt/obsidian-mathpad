@@ -6,7 +6,9 @@ test("matches a typed /equation only", () => {
 	assert.deepEqual(matchEquationTrigger("x /equ"), { query: "equ", start: 2 });
 	assert.equal(matchEquationTrigger("/equation block")?.query, "equation block");
 	assert.equal(matchEquationTrigger("/table"), null);
-	assert.equal(matchEquationTrigger("a/e"), null);
+	assert.equal(matchEquationTrigger("a/eq"), null);
+	// Shorter text is left to other slash menus
+	assert.equal(matchEquationTrigger("/e"), null);
 });
 
 test("converts plain text on a line", () => {

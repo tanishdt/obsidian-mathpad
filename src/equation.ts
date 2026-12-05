@@ -13,7 +13,7 @@ export type EquationMode = (typeof EQUATION_COMMANDS)[number]["mode"];
 
 /** Finds a partly or fully typed "/equation" ending at the cursor. */
 export function matchEquationTrigger(before: string): { query: string; start: number } | null {
-	const match = /(?:^|\s)\/(e[a-z]*(?: [a-z]*)?)$/i.exec(before);
+	const match = /(?:^|\s)\/(eq[a-z]*(?: [a-z]*)?)$/i.exec(before);
 	if (!match) {
 		return null;
 	}

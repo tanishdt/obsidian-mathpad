@@ -6,21 +6,15 @@ import {
 	type EditorSuggestContext,
 	type EditorSuggestTriggerInfo,
 	Notice,
-	type TFile,
 } from "obsidian";
 import { buildEquationBlock, EQUATION_COMMANDS, type EquationMode, matchEquationTrigger, paragraphRange, splitPrefix } from "./equation";
 import { maskCodeRegions } from "./math-parsing";
 import type { MathfieldElement } from "mathlive";
 
-interface Host {
-	suggest: EditorSuggest<unknown>;
-	context: EditorSuggestContext;
-}
-
-type Entry = { own: (typeof EQUATION_COMMANDS)[number] } | { host: Host; item: unknown };
+type Entry = (typeof EQUATION_COMMANDS)[number];
 
 interface SuggestRegistry {
-	editorSuggest?: { suggests?: EditorSuggest<unknown>[] };
+	editorSuggest?: { suggests?: unknown[] };
 }
 
 export interface EquationOptions {
@@ -106,9 +100,6 @@ export function convertToEquation(editor: Editor, options: EquationOptions, open
 }
 
 export class EquationSuggest extends EditorSuggest<Entry> {
-	private host: Host | null = null;
-	private probing = false;
-
 	constructor(
 		app: App,
 		private readonly enabled: () => boolean,
@@ -117,86 +108,40 @@ export class EquationSuggest extends EditorSuggest<Entry> {
 		super(app);
 	}
 
-	private registry(): EditorSuggest<unknown>[] {
-		// Not part of the public API, so it may be missing
-		return (this.app.workspace as unknown as SuggestRegistry).editorSuggest?.suggests ?? [];
-	}
-
-	/** Puts this menu first so that it can combine itself with other slash menus. */
+	/** Moves ahead of other slash menus, which would otherwise hide "/equation". */
 	prioritise(): void {
-		const list = this.registry();
-		const at = list.indexOf(this);
-		if (at > 0) {
+		// Not part of the public API, so it may be missing
+		const list = (this.app.workspace as unknown as SuggestRegistry).editorSuggest?.suggests;
+		const at = list?.indexOf(this) ?? -1;
+		if (list && at > 0) {
 			list.unshift(...list.splice(at, 1));
 		}
 	}
 
-	onTrigger(cursor: EditorPosition, editor: Editor, file: TFile | null): EditorSuggestTriggerInfo | null {
-		if (this.probing || !this.enabled()) {
+	// Never call into other menus from here: two menus doing that can loop and freeze the app
+	onTrigger(cursor: EditorPosition, editor: Editor): EditorSuggestTriggerInfo | null {
+		if (!this.enabled()) {
 			return null;
 		}
-		this.host = null;
 		const match = matchEquationTrigger(editor.getLine(cursor.line).slice(0, cursor.ch));
-		if (!match || !file) {
+		if (!match) {
 			return null;
 		}
 		const start = { line: cursor.line, ch: match.start };
 		if (insideMathOrCode(editor.getRange({ line: 0, ch: 0 }, start))) {
 			return null;
 		}
-		this.host = this.findHost(cursor, editor, file);
 		return { start, end: cursor, query: match.query };
 	}
 
-	private findHost(cursor: EditorPosition, editor: Editor, file: TFile): Host | null {
-		this.probing = true;
-		try {
-			for (const other of this.registry()) {
-				if (other === (this as unknown as EditorSuggest<unknown>)) {
-					continue;
-				}
-				try {
-					const info = other.onTrigger(cursor, editor, file);
-					if (info) {
-						return { suggest: other, context: { ...info, editor, file } };
-					}
-				} catch (err) {
-					console.warn("MathPad: couldn't combine with another menu", err);
-				}
-			}
-			return null;
-		} finally {
-			this.probing = false;
-		}
-	}
-
-	async getSuggestions(context: EditorSuggestContext): Promise<Entry[]> {
-		const own: Entry[] = EQUATION_COMMANDS.filter((command) => command.name.startsWith(context.query)).map(
-			(command) => ({ own: command })
-		);
-		const host = this.host;
-		if (!host) {
-			return own;
-		}
-		try {
-			host.suggest.context = host.context;
-			const items = await host.suggest.getSuggestions(host.context);
-			return own.concat((items ?? []).map((item) => ({ host, item })));
-		} catch (err) {
-			console.warn("MathPad: the other menu failed to load", err);
-			return own;
-		}
+	getSuggestions(context: EditorSuggestContext): Entry[] {
+		return EQUATION_COMMANDS.filter((command) => command.name.startsWith(context.query));
 	}
 
 	renderSuggestion(entry: Entry, el: HTMLElement): void {
-		if ("host" in entry) {
-			entry.host.suggest.context = entry.host.context;
-			entry.host.suggest.renderSuggestion(entry.item, el);
-			return;
-		}
 		el.addClass("mathpad-equation-suggestion");
-		el.createSpan({ cls: "mathpad-equation-name", text: `/${entry.own.name}` });
-		el.createSpan({ cls: "mathpad-equation-hint", text: entry.own.hint });
+		el.createSpan({ cls: "mathpad-equation-name", text: `/${entry.name}` });
+		el.createSpan({ cls: "mathpad-equation-hint", text: entry.hint });
 		el.createSpan({ cls: "mathpad-equation-popup", text: "↗", attr: { "aria-label": "Open in popup" } });
 	}
 
@@ -205,17 +150,12 @@ export class EquationSuggest extends EditorSuggest<Entry> {
 		if (!context) {
 			return;
 		}
-		if ("host" in entry) {
-			entry.host.suggest.context = entry.host.context;
-			entry.host.suggest.selectSuggestion(entry.item, evt);
-		} else {
-			const popup = !!(evt.target as HTMLElement | null)?.closest?.(".mathpad-equation-popup");
-			convertToEquation(
-				context.editor,
-				{ mode: entry.own.mode, typed: { from: context.start, to: context.end }, popup },
-				() => this.openPopup(context.editor)
-			);
-		}
+		const popup = !!(evt.target as HTMLElement | null)?.closest?.(".mathpad-equation-popup");
+		convertToEquation(
+			context.editor,
+			{ mode: entry.mode, typed: { from: context.start, to: context.end }, popup },
+			() => this.openPopup(context.editor)
+		);
 		this.close();
 	}
 }

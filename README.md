@@ -44,7 +44,7 @@ $$
 - Click the ↗ arrow beside the command to open the popup editor straight away. An existing formula can be opened with its Expand button.
 - The text on the line is read as math, so keep ordinary sentences on another line. Undo with `Ctrl/Cmd + Z`.
 - In a table you get inline `$ $` math.
-- Other `/` menus built on Obsidian's editor suggestions are combined into the same list. This uses an undocumented Obsidian list, so it may not work with every plugin.
+- The `/equation` menu opens once you have typed `/eq`, so other `/` menus are left alone until then. If another menu takes over, use the **Convert line or selection to equation** command.
 
 ---
 
