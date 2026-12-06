@@ -315,25 +315,47 @@ body.mathpad-block-widgets-active .markdown-source-view.mod-cm6 .cm-editor .math
 }
 
 .mathpad-cm-wrapper:not(.inline) .mathpad-field {
-	padding-right: 140px;
+	padding-right: 205px;
+}
+
+/* Equation alignment inside the editing box (centered unless a marker says otherwise) */
+.mathpad-cm-wrapper:not(.inline) .mathpad-field::part(content) {
+	justify-content: safe center;
+}
+
+.mathpad-cm-wrapper.mathpad-align-left:not(.inline) .mathpad-field::part(content) {
+	justify-content: flex-start;
+}
+
+.mathpad-cm-wrapper.mathpad-align-right:not(.inline) .mathpad-field::part(content) {
+	justify-content: flex-end;
+}
+
+/* Alignment of rendered equations in Reading view */
+.math-block[data-mathpad-align="left"] mjx-container[display="true"] {
+	text-align: left;
+}
+
+.math-block[data-mathpad-align="right"] mjx-container[display="true"] {
+	text-align: right;
 }
 
 .mathpad-cm-wrapper:not(.inline) .mathpad-widget-buttons {
 	position: absolute;
 	top: 5px;
 	right: 5px;
-	gap: 4px;
+	gap: 3px;
 }
 
 .mathpad-cm-wrapper:not(.inline) .mathpad-widget-button {
-	width: 34px;
-	height: 34px;
+	width: 30px;
+	height: 30px;
 	border-radius: 8px;
 }
 
 .mathpad-cm-wrapper:not(.inline) .mathpad-widget-button svg {
-	width: 19px;
-	height: 19px;
+	width: 17px;
+	height: 17px;
 }
 
 @media (hover: hover) {

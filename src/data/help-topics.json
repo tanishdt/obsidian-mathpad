@@ -30,6 +30,22 @@
 		"actionText": "Open draw pad"
 	},
 	{
+		"id": "cancel-terms",
+		"basic": true,
+		"kind": "topic",
+		"title": "Cross out (cancel) a term on both sides",
+		"answer": "Select a term, or put the cursor right after it, then click the strikethrough button on the formula toolbar or press Ctrl/Cmd+Shift+X. In c + s = I + c, selecting c crosses it out on both sides. Shift-click, or Ctrl/Cmd+Alt+X, crosses out only the selected term. Do it again on a crossed-out term to restore it. The note keeps plain \\\\cancel{c} LaTeX.",
+		"keywords": "cancel cut cross out strike strikethrough both sides equation term variable simplify remove"
+	},
+	{
+		"id": "align-equation",
+		"basic": true,
+		"kind": "topic",
+		"title": "Align an equation left, center or right",
+		"answer": "Hover a block equation ($$…$$) and click the alignment button on its toolbar, or use Align in the expanded editor, then pick left, center or right. Center is the default. The choice is saved as a small LaTeX comment inside the block, so the note stays plain LaTeX, and it also applies in Reading view.",
+		"keywords": "align alignment left right center centre move position equation block justify"
+	},
+	{
 		"id": "find-formula",
 		"basic": true,
 		"kind": "topic",

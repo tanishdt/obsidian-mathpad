@@ -1,12 +1,17 @@
 import type { MathfieldElement } from "mathlive";
-import { App, type Editor, type EditorPosition, type KeymapEventHandler, Modal, Platform, Scope, setIcon } from "obsidian";
+import { App, type Editor, type EditorPosition, type KeymapEventHandler, Menu, Modal, Platform, Scope, setIcon } from "obsidian";
+import { type EquationAlign, readAlignment, withAlignment } from "./equation-align";
 import {
+	bindCancelShortcuts,
+	cancelNotice,
+	cancelTerm,
 	closeMathfieldMenu,
 	createMathfield,
 	hideShownMenu,
 	insertIntoMathfield,
 	mathfieldTarget,
 	moveVirtualKeyboard,
+	showMenuBelow,
 	type FormulaTarget,
 } from "./mathfield";
 import { findEnclosingMath, parseMathSelection } from "./math-parsing";
@@ -27,6 +32,7 @@ export class MathPadEditorModal extends Modal {
 	private replaceTo?: EditorPosition;
 	private insertHotkey?: KeymapEventHandler;
 	private menuEscape?: Scope;
+	private align: EquationAlign = "center";
 
 	constructor(
 		app: App,
@@ -97,15 +103,21 @@ export class MathPadEditorModal extends Modal {
 
 		const parsed = parseMathSelection(target.text, this.inline);
 		this.resultTemplate = parsed.resultRenderTemplate;
+		const initial = this.inline ? { body: parsed.initialLatex, align: "center" as EquationAlign } : readAlignment(parsed.initialLatex);
+		this.align = initial.align;
 		this.renderedResult = this.resultTemplate(parsed.initialLatex);
 
 		this.mfe = createMathfield({
-			initialValue: parsed.initialLatex,
+			initialValue: initial.body,
 			inline: this.inline,
 			id: "mathpad-modal-field",
-			onInput: (val) => {
-				this.renderedResult = this.resultTemplate(toMathJaxLatex(val));
-			},
+			onInput: (val) => this.updateResult(val),
+		});
+		bindCancelShortcuts(this.mfe, (outcome, bothSides) => {
+			cancelNotice(outcome, bothSides);
+			if (this.mfe) {
+				this.updateResult(this.mfe.value);
+			}
 		});
 		this.mfe.defaultMode = "math";
 		this.mfe.addEventListener(
@@ -125,6 +137,11 @@ export class MathPadEditorModal extends Modal {
 		contentEl.addClass("mathpad-modal-content");
 		contentEl.appendChild(this.mfe);
 		this.focusWhenShown();
+	}
+
+	private updateResult(value: string): void {
+		const body = toMathJaxLatex(value);
+		this.renderedResult = this.resultTemplate(this.inline ? body : withAlignment(body, this.align));
 	}
 
 	private focusWhenShown(): void {
@@ -181,6 +198,44 @@ export class MathPadEditorModal extends Modal {
 
 		addTool("Draw formula", "pencil-line", () => this.openDrawPad());
 		addTool("Find formula", "search", () => this.openFormulaLibrary());
+		const crossOut = (bothSides: boolean) => {
+			if (!this.mfe) {
+				return;
+			}
+			const outcome = cancelTerm(this.mfe, bothSides);
+			cancelNotice(outcome, bothSides);
+			this.updateResult(this.mfe.value);
+		};
+		addTool("Cross out term", "strikethrough", () => crossOut(true));
+		if (!this.inline) {
+			const alignBtn = group.createEl("button", { cls: "mathpad-action-btn", attr: { type: "button" } });
+			setIcon(alignBtn.createSpan({ cls: "mathpad-btn-icon" }), "align-center");
+			alignBtn.createSpan({ text: "Align" });
+			alignBtn.addEventListener("click", () => {
+				const menu = new Menu();
+				const choices: Array<[EquationAlign, string, string]> = [
+					["left", "Align left", "align-left"],
+					["center", "Center", "align-center"],
+					["right", "Align right", "align-right"],
+				];
+				for (const [value, label, icon] of choices) {
+					menu.addItem((item) =>
+						item
+							.setTitle(label)
+							.setIcon(icon)
+							.setChecked(this.align === value)
+							.onClick(() => {
+								this.align = value;
+								if (this.mfe) {
+									this.updateResult(this.mfe.value);
+								}
+								this.focusWhenShown();
+							})
+					);
+				}
+				showMenuBelow(menu, alignBtn, true);
+			});
+		}
 	}
 
 	private initSubmit(actions: HTMLElement): void {
@@ -218,7 +273,7 @@ export class MathPadEditorModal extends Modal {
 		const target = mathfieldTarget({
 			mathfield: mfe,
 			onValueChange: (val) => {
-				this.renderedResult = this.resultTemplate(toMathJaxLatex(val));
+				this.updateResult(val);
 				this.focusWhenShown();
 			},
 		});
@@ -236,7 +291,7 @@ export class MathPadEditorModal extends Modal {
 				return false;
 			}
 			insertIntoMathfield(mfe, latex);
-			this.renderedResult = this.resultTemplate(toMathJaxLatex(mfe.value));
+			this.updateResult(mfe.value);
 			this.focusWhenShown();
 			return true;
 		});

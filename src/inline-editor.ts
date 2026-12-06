@@ -17,17 +17,22 @@ import {
 	WidgetType,
 } from "@codemirror/view";
 import type { MathfieldElement } from "mathlive";
-import { setIcon } from "obsidian";
+import { Menu, setIcon } from "obsidian";
+import { type EquationAlign, readAlignment, withAlignment } from "./equation-align";
 import { collectMathRanges, type MathRange } from "./math-parsing";
 import { toMathJaxLatex } from "./mathjax-compat";
 
 export { collectMathRanges, maskCodeRegions } from "./math-parsing";
 import {
+	bindCancelShortcuts,
+	cancelNotice,
+	cancelTerm,
 	createMathfield,
 	type FormulaTarget,
 	insertIntoMathfield,
 	mathfieldTarget,
 	moveVirtualKeyboard,
+	showMenuBelow,
 } from "./mathfield";
 import type { MathPadSettings } from "./settings";
 
@@ -53,7 +58,21 @@ export interface InlineEditorHooks {
 	showsRawLatex: () => boolean;
 }
 
+const ALIGN_CHOICES: Array<{ value: EquationAlign; label: string; icon: string }> = [
+	{ value: "left", label: "Align left", icon: "align-left" },
+	{ value: "center", label: "Center", icon: "align-center" },
+	{ value: "right", label: "Align right", icon: "align-right" },
+];
+
+function alignIcon(align: EquationAlign): string {
+	return ALIGN_CHOICES.find((choice) => choice.value === align)?.icon ?? "align-center";
+}
+
 class MathPadInlineWidget extends WidgetType {
+	/** The formula as shown in the editor, without the alignment comment. */
+	private body: string;
+	private align: EquationAlign;
+
 	constructor(
 		private readonly span: WidgetSpan,
 		private equation: string,
@@ -62,6 +81,9 @@ class MathPadInlineWidget extends WidgetType {
 		private readonly selected = false
 	) {
 		super();
+		const parsed = isInline ? { body: equation, align: "center" as EquationAlign } : readAlignment(equation);
+		this.body = parsed.body;
+		this.align = parsed.align;
 	}
 
 	eq(other: MathPadInlineWidget): boolean {
@@ -82,7 +104,7 @@ class MathPadInlineWidget extends WidgetType {
 	toDOM(view: EditorView): HTMLElement {
 		const wrapper = createDiv();
 		const mfe = createMathfield({
-			initialValue: this.equation,
+			initialValue: this.body,
 			inline: this.isInline,
 		});
 
@@ -92,7 +114,7 @@ class MathPadInlineWidget extends WidgetType {
 		mfe.defaultMode = this.isInline ? "inline-math" : "math";
 		mfe.dataset.from = `${this.span.from}`;
 		mfe.dataset.to = `${this.span.to}`;
-		mfe.dataset.initialValue = this.equation;
+		mfe.dataset.initialValue = this.body;
 
 		this.applyVisibilityClasses(wrapper);
 		this.bindEvents(wrapper, mfe, view);
@@ -115,9 +137,15 @@ class MathPadInlineWidget extends WidgetType {
 		const activeEl = wrapper.doc.activeElement;
 		const focused = activeEl === mfe || (activeEl instanceof Node && mfe.contains(activeEl));
 
-		if (!focused && mfe.value !== this.equation) {
-			mfe.value = this.equation;
-			mfe.dataset.initialValue = this.equation;
+		const alignButton = wrapper.querySelector<HTMLElement>(".mathpad-widget-align-button");
+		if (alignButton && alignButton.dataset.align !== this.align) {
+			alignButton.dataset.align = this.align;
+			setIcon(alignButton, alignIcon(this.align));
+		}
+
+		if (!focused && mfe.value !== this.body) {
+			mfe.value = this.body;
+			mfe.dataset.initialValue = this.body;
 			mfe.dataset.hasUnsavedChanges = "false";
 		}
 
@@ -127,6 +155,8 @@ class MathPadInlineWidget extends WidgetType {
 	private applyVisibilityClasses(wrapper: HTMLDivElement): void {
 		const settings = this.hooks.getSettings();
 		wrapper.toggleClass("is-selected", this.selected);
+		wrapper.toggleClass("mathpad-align-left", !this.isInline && this.align === "left");
+		wrapper.toggleClass("mathpad-align-right", !this.isInline && this.align === "right");
 
 		if (!settings.enableInlineEditorMode) {
 			wrapper.addClass("hidden");
@@ -144,7 +174,8 @@ class MathPadInlineWidget extends WidgetType {
 
 	private bindEvents(wrapper: HTMLDivElement, mfe: MathfieldElement, view: EditorView): void {
 		const dispatchChange = (rawLatex: string) => {
-			const nextLatex = toMathJaxLatex(rawLatex);
+			const body = toMathJaxLatex(rawLatex);
+			const nextLatex = this.isInline ? body : withAlignment(body, this.align);
 			const from = Number.parseInt(mfe.dataset.from ?? "", 10);
 			const to = Number.parseInt(mfe.dataset.to ?? "", 10);
 			if (Number.isNaN(from) || Number.isNaN(to)) {
@@ -154,8 +185,9 @@ class MathPadInlineWidget extends WidgetType {
 				changes: { from, to, insert: nextLatex },
 			});
 			this.equation = nextLatex;
+			this.body = body;
 			mfe.dataset.to = `${from + nextLatex.length}`;
-			mfe.dataset.initialValue = nextLatex;
+			mfe.dataset.initialValue = body;
 			mfe.dataset.hasUnsavedChanges = "false";
 		};
 
@@ -184,7 +216,7 @@ class MathPadInlineWidget extends WidgetType {
 		});
 		buttons.addEventListener("focusout", () => buttons.removeClass("mathpad-keyboard-focus"));
 
-		const addButton = (cls: string, icon: string, label: string, onClick: () => void) => {
+		const addButton = (cls: string, icon: string, label: string, onClick: (event: MouseEvent) => void) => {
 			const btn = buttons.createEl("button", {
 				cls: `mathpad-widget-button ${cls} clickable-icon`,
 				attr: { type: "button", "aria-label": label },
@@ -194,7 +226,7 @@ class MathPadInlineWidget extends WidgetType {
 			btn.addEventListener("click", (event) => {
 				event.preventDefault();
 				event.stopPropagation();
-				onClick();
+				onClick(event);
 			});
 			return btn;
 		};
@@ -213,6 +245,52 @@ class MathPadInlineWidget extends WidgetType {
 				return true;
 			});
 		});
+		const crossOut = (bothSides: boolean) => {
+			const outcome = cancelTerm(mfe, bothSides);
+			cancelNotice(outcome, bothSides);
+			if (outcome !== "none") {
+				dispatchChange(mfe.value);
+				refocus();
+			}
+		};
+		addButton(
+			"mathpad-widget-cancel-button",
+			"strikethrough",
+			"Cross out the selected term, and the same term on the other side of =. Shift-click: only this term",
+			(event) => crossOut(!event.shiftKey)
+		);
+		bindCancelShortcuts(mfe, (outcome, bothSides) => {
+			cancelNotice(outcome, bothSides);
+			if (outcome !== "none") {
+				dispatchChange(mfe.value);
+				refocus();
+			}
+		});
+		if (!this.isInline) {
+			const alignButton = addButton(
+				"mathpad-widget-align-button",
+				alignIcon(this.align),
+				"Align equation: left, center or right",
+				() => {
+					const menu = new Menu();
+					for (const choice of ALIGN_CHOICES) {
+						menu.addItem((item) =>
+							item
+								.setTitle(choice.label)
+								.setIcon(choice.icon)
+								.setChecked(this.align === choice.value)
+								.onClick(() => {
+									this.align = choice.value;
+									dispatchChange(mfe.value);
+									refocus();
+								})
+						);
+					}
+					showMenuBelow(menu, alignButton, true);
+				}
+			);
+			alignButton.dataset.align = this.align;
+		}
 		addButton("mathpad-widget-expand-button", "maximize-2", "Expand editor", () => {
 			const from = Number.parseInt(mfe.dataset.from ?? `${this.span.from}`, 10);
 			this.hooks.openEditorWindow(view, from, this.isInline);
@@ -223,7 +301,7 @@ class MathPadInlineWidget extends WidgetType {
 
 		if (this.hooks.getSettings().immediateInlineUpdate) {
 			mfe.addEventListener("input", () => {
-				if (this.equation !== toMathJaxLatex(mfe.value)) {
+				if (this.body !== toMathJaxLatex(mfe.value)) {
 					dispatchChange(mfe.value);
 				}
 			});
@@ -235,7 +313,7 @@ class MathPadInlineWidget extends WidgetType {
 				if (mfe.dataset.hasUnsavedChanges !== "true") {
 					return;
 				}
-				if (toMathJaxLatex(mfe.value) !== this.equation) {
+				if (toMathJaxLatex(mfe.value) !== this.body) {
 					dispatchChange(mfe.value);
 				}
 				mfe.dataset.hasUnsavedChanges = "false";

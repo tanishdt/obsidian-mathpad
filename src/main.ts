@@ -19,6 +19,7 @@ import { registerBundledMathFonts } from "./fonts";
 import { FormulaLibraryModal } from "./formula-library";
 import { GuideModal } from "./guide-modal";
 import { HelpModal } from "./help-modal";
+import { alignmentOfSection } from "./equation-align";
 import { createInlineMathExtension } from "./inline-editor";
 import {
 	ensureMathfieldRegistered,
@@ -66,6 +67,20 @@ export default class MathPadPlugin extends Plugin {
 	private showRawLatex = false;
 
 	async onload(): Promise<void> {
+		this.registerMarkdownPostProcessor((el, ctx) => {
+			const blocks = el.matches(".math-block") ? [el] : Array.from(el.querySelectorAll<HTMLElement>(".math-block"));
+			for (const block of blocks) {
+				const info = ctx.getSectionInfo(block);
+				if (!info) {
+					continue;
+				}
+				const align = alignmentOfSection(info.text.split("\n").slice(info.lineStart, info.lineEnd + 1));
+				if (align !== "center") {
+					block.dataset.mathpadAlign = align;
+				}
+			}
+		});
+
 		try {
 			await ensureMathfieldRegistered();
 		} catch (err) {

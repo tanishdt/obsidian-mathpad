@@ -1,6 +1,7 @@
 import type { MathfieldElement } from "mathlive";
 import { type Menu, Notice } from "obsidian";
 import { registerBundledMathFonts } from "./fonts";
+import { cancelAcrossEquation, toggleCancelText } from "./cancel";
 import { attachShorthands } from "./shorthands";
 
 type MathfieldElementCtor = typeof import("mathlive")["MathfieldElement"];
@@ -411,4 +412,64 @@ export function noticeWithAction(
 		}),
 		duration
 	);
+}
+
+export type CancelOutcome = "both" | "single" | "none";
+
+/**
+ * Crosses out the selected term (or the symbol just before the cursor when nothing is selected).
+ * With `bothSides`, the same term on the other side of the equals sign is crossed out too.
+ */
+export function cancelTerm(mfe: MathfieldElement, bothSides: boolean): CancelOutcome {
+	if (!mfe.isConnected) {
+		return "none";
+	}
+	mfe.focus();
+	const range = () => mfe.selection.ranges[0];
+	if (!range() || range()[0] === range()[1]) {
+		mfe.executeCommand("extendSelectionBackward");
+	}
+	const [start, end] = range() ?? [0, 0];
+	if (start === end) {
+		return "none";
+	}
+	const selected = mfe.getValue(Math.min(start, end), Math.max(start, end), "latex");
+	if (selected.trim() === "") {
+		return "none";
+	}
+	if (bothSides) {
+		const result = cancelAcrossEquation(mfe.getValue("latex"), selected);
+		if (result && result.sides >= 2) {
+			mfe.value = result.latex;
+			mfe.position = mfe.lastOffset;
+			return "both";
+		}
+	}
+	mfe.insert(toggleCancelText(selected), { format: "latex", selectionMode: "item" });
+	return "single";
+}
+
+/** Ctrl/Cmd+Shift+X crosses out on both sides; Ctrl/Cmd+Alt+X crosses out just the selected term. */
+export function bindCancelShortcuts(mfe: MathfieldElement, done: (outcome: CancelOutcome, bothSides: boolean) => void): void {
+	mfe.addEventListener(
+		"keydown",
+		(event: KeyboardEvent) => {
+			if ((!event.ctrlKey && !event.metaKey) || event.code !== "KeyX" || (!event.shiftKey && !event.altKey)) {
+				return;
+			}
+			event.preventDefault();
+			event.stopPropagation();
+			const bothSides = event.shiftKey && !event.altKey;
+			done(cancelTerm(mfe, bothSides), bothSides);
+		},
+		true
+	);
+}
+
+export function cancelNotice(outcome: CancelOutcome, bothSides: boolean): void {
+	if (outcome === "none") {
+		new Notice("Select a term first, or put the cursor right after it.");
+	} else if (outcome === "single" && bothSides) {
+		new Notice("No matching term on the other side, so only this one was crossed out.");
+	}
 }
