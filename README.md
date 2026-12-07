@@ -99,3 +99,7 @@ npm run build
 ## License
 
 [MIT](LICENSE) © 2026 Tanish
+
+## Author
+
+Tanish, [tanish.digital](https://tanish.digital)
