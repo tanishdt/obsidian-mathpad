@@ -103,3 +103,7 @@ npm run build
 ## Author
 
 Tanish, [tanish.digital](https://tanish.digital)
+
+## Usage guide
+
+[Write equations from plain text](https://tools.tanish.digital/blog/obsidian/obsidian-mathpad/write-equations-from-plain-text/). Walks through creating and editing equations inside a note.
