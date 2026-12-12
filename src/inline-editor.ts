@@ -321,7 +321,7 @@ class MathPadInlineWidget extends WidgetType {
 		}
 
 		mfe.addEventListener("keydown", (event: KeyboardEvent) => {
-			if (event.key !== "Escape") {
+			if (event.key !== "Escape" || event.defaultPrevented || mfe.mode === "latex") {
 				return;
 			}
 			mfe.value = mfe.dataset.initialValue ?? "";
@@ -369,7 +369,7 @@ class MathPadInlineWidget extends WidgetType {
 				const settings = this.hooks.getSettings();
 				const activeEl = wrapper.doc.activeElement;
 				const focused = activeEl === mfe || (activeEl instanceof Node && mfe.contains(activeEl));
-				if (!focused || !settings.arrowKeyNavigation) {
+				if (!focused || !settings.arrowKeyNavigation || mfe.mode === "latex") {
 					return;
 				}
 

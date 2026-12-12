@@ -3,6 +3,7 @@ import { type Menu, Notice } from "obsidian";
 import { registerBundledMathFonts } from "./fonts";
 import { cancelAcrossEquation, toggleCancelText } from "./cancel";
 import { attachShorthands } from "./shorthands";
+import { attachStatisticsCommands } from "./statistics-commands";
 
 type MathfieldElementCtor = typeof import("mathlive")["MathfieldElement"];
 
@@ -333,6 +334,7 @@ export function createMathfield(config: MathfieldConfig): MathfieldElement {
 		mfe.id = config.id;
 	}
 	mfe.defaultMode = config.inline ? "inline-math" : "math";
+	const latexEnter = attachStatisticsCommands(mfe);
 	mfe.value = config.initialValue;
 	mfe.addEventListener("mount", () => {
 		styleMathfieldInPopout(mfe);
@@ -347,7 +349,7 @@ export function createMathfield(config: MathfieldConfig): MathfieldElement {
 	if (!config.inline) {
 		mfe.addEventListener("keydown", (event: KeyboardEvent) => {
 			if (
-				event.key !== "Enter" ||
+				event.key !== "Enter" || latexEnter.has(event) || event.defaultPrevented || mfe.mode === "latex" ||
 				event.ctrlKey ||
 				event.metaKey ||
 				event.altKey ||

@@ -29,6 +29,20 @@ MathPad lets you type plain text such as `change in y / change in x` and get a p
 
 ---
 
+## Statistics formulas inside equations
+
+Open a MathPad equation with `/equation`. Inside the visual equation, type a backslash and the formula name, then press **Enter** or select the suggestion. For example, `\covariance` expands to the sample covariance formula. The inserted equation is editable, and your note saves ordinary LaTeX.
+
+| Try typing | Inserts |
+|---|---|
+| `\mean`, `\weightedmean`, `\geometricmean`, `\median`, `\mode` | Averages and measures of center |
+| `\variance`, `\populationvariance`, `\stdev`, `\iqr` | Spread and standard deviation |
+| `\covariance`, `\populationcovariance`, `\correlation`, `\spearman` | Sample or population covariance and correlation |
+| `\semivariance`, `\targetsemivariance`, `\downsidedeviation`, `\sampletargetdownsidedeviation` | Downside formulas, with explicit (n) or (n-1) denominators |
+| `\zscore`, `\standarderror`, `\bayesrule`, `\regressionslope`, `\rsquared` | Standardization, inference, probability, and regression |
+
+Use **Find a formula** to browse the same templates and read how the sample, population, and downside conventions differ.
+
 ## /equation
 
 Type your math in plain text, add `/equation` and press Enter. The line becomes a `$$` block and you keep typing on the keyboard, with no window to open.

@@ -1,3 +1,5 @@
+import { STATISTICS_COMMANDS } from "./statistics-formulas";
+
 // Translates MathLive-specific LaTeX tokens into standard LaTeX supported by Obsidian's MathJax.
 const MATHJAX_REPLACEMENTS: Record<string, string> = {
 	differentialD: "\\mathrm{d}",
@@ -84,11 +86,12 @@ export function toMathJaxLatex(latex: string): string {
 			if (name === undefined) {
 				return match;
 			}
-			if (!Object.prototype.hasOwnProperty.call(MATHJAX_REPLACEMENTS, name)) {
+			const formula = STATISTICS_COMMANDS.get(name);
+			if (formula === undefined && !Object.prototype.hasOwnProperty.call(MATHJAX_REPLACEMENTS, name)) {
 				return match;
 			}
 
-			let replacement = MATHJAX_REPLACEMENTS[name];
+			let replacement = formula ?? MATHJAX_REPLACEMENTS[name];
 			if (!SINGLE_COMMAND.test(replacement) && /[_^]\s*$/.test(latex.slice(0, offset))) {
 				replacement = `{${replacement}}`;
 			}
