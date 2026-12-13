@@ -55,3 +55,17 @@ export const STATISTICS_FORMULAS: readonly StatsFormula[] = [
 export const STATISTICS_COMMANDS: ReadonlyMap<string, string> = new Map(
 	STATISTICS_FORMULAS.flatMap(({ command, aliases, latex }) => [command, ...aliases].map((key) => [key, latex] as const)),
 );
+
+/** Normalize natural-language lookups the same way as LaTeX shortcut names. */
+export function statisticsMatches(query: string): StatsFormula[] {
+	const normalized = query.toLowerCase().replace(/[\s-]+/g, "");
+	if (!normalized) return [...STATISTICS_FORMULAS];
+	const results = STATISTICS_FORMULAS.map((formula) => {
+		const names = [formula.command, ...formula.aliases, formula.name.toLowerCase().replace(/[^a-z]/g, "")];
+		const score = names.includes(normalized) ? 0
+			: names.some((name) => name.startsWith(normalized)) ? 1
+			: normalized.length >= 3 && names.some((name) => name.includes(normalized)) ? 2 : Infinity;
+		return { formula, score };
+	}).filter(({ score }) => Number.isFinite(score));
+	return results.sort((a, b) => a.score - b.score).map(({ formula }) => formula);
+}

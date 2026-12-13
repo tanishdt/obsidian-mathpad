@@ -41,6 +41,8 @@ Open a MathPad equation with `/equation`. Inside the visual equation, type a bac
 | `\semivariance`, `\targetsemivariance`, `\downsidedeviation`, `\sampletargetdownsidedeviation` | Downside formulas, with explicit (n) or (n-1) denominators |
 | `\zscore`, `\standarderror`, `\bayesrule`, `\regressionslope`, `\rsquared` | Standardization, inference, probability, and regression |
 
+The **Statistics formulas** list appears when you type the backslash. Type a name such as `mean`, `standard deviation`, or `semi-variance`, then press Enter or tap the result. Ordinary commands such as `\alpha` and `\frac` still use the usual LaTeX suggestions.
+
 Use **Find a formula** to browse the same templates and read how the sample, population, and downside conventions differ.
 
 ## /equation

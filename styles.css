@@ -842,3 +842,36 @@ body.mathpad-editing-inline .cm-editor div.callout .math-inline .MathJax {
 	background: var(--background-modifier-hover);
 	color: var(--text-accent);
 }
+
+.mathpad-statistics-suggestions {
+	position: fixed;
+	z-index: calc(var(--layer-notice, 1000) + 1);
+	width: min(19rem, calc(100vw - 12px));
+	box-sizing: border-box;
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	padding: 4px;
+	border: 1px solid var(--background-modifier-border);
+	border-radius: 8px;
+	background: var(--background-primary, white);
+	box-shadow: var(--shadow-s, 0 4px 16px #0003);
+}
+
+.mathpad-statistics-suggestions button {
+	width: 100%;
+	height: auto;
+	min-height: 34px;
+	justify-content: start;
+	text-align: start;
+	white-space: normal;
+	box-shadow: none;
+	background: transparent;
+}
+
+.mathpad-statistics-suggestions button:is(.is-current, :hover) {
+	background: var(--background-modifier-hover, #eee);
+}
+
+body:has(.mathpad-statistics-suggestions) #mathlive-suggestion-popover {
+	visibility: hidden;
+}
