@@ -8,6 +8,10 @@
 2. On its own line, type `change in y / change in x /equation`. Choose the `/equation` suggestion and press **Enter**.
 3. MathPad reads `change in` as **Δ** and `/` as a fraction. Click the result to edit it in place.
 
+![MathPad demo showing the /equation menu beside the editable fraction Δy over Δx](docs/images/equation-delta-demo.webp)
+
+*Demo note: the typed line on the left becomes editable math on the right.*
+
 $$
 \frac{\Delta y}{\Delta x}
 $$
@@ -214,6 +218,10 @@ MathPad offers two ways to insert a formula:
 - **In the offline library:** use **MathPad: Find a formula** for all **281** formulas, including the **184 probability and statistics templates** below and **97** additional formulas from algebra through machine learning. This is also where you can read the assumptions associated with each formula.
 
 Open a group below to see every formula and its copyable LaTeX. In the statistics tables, the second column contains the exact command and aliases. More natural names and prefixes also work.
+
+![MathPad autocomplete preview for standard deviation, with population divided by N and sample divided by n−1](docs/images/formula-autocomplete-demo.webp)
+
+*Demo note: compare the rendered formulas in the dropdown before inserting one.*
 
 <details>
 <summary>Statistics and probability foundations (42)</summary>
