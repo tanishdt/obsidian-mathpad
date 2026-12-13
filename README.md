@@ -4,7 +4,7 @@
 
 MathPad is a visual equation editor, symbol picker, and offline formula library. Open an equation with `/equation` and type `\` inside it to look up formulas by name or access LaTeX commands such as `\alpha` and `\frac`. You can also turn plain text like `change in y / change in x` into an equation or draw one by hand.
 
-There are **162 statistics and probability templates**, including distinct population and sample formulas. MathPad is free and local, with no account or internet connection required. Equations are saved as editable, standard LaTeX in your Markdown notes.
+There are **184 statistics and probability templates**, including distinct population and sample formulas. MathPad is free and local, with no account or internet connection required. Equations are saved as editable, standard LaTeX in your Markdown notes.
 
 ---
 
@@ -31,7 +31,7 @@ There are **162 statistics and probability templates**, including distinct popul
 
 ---
 
-## Statistics formulas inside equations
+## Statistics and probability formulas inside equations
 
 Open a MathPad equation with `/equation`. Inside the visual equation, type a backslash and the formula name, then press **Enter** or select the suggestion. For example, `\covariance` expands to the sample covariance formula. The inserted equation is editable, and your note saves ordinary LaTeX.
 
@@ -41,7 +41,9 @@ Open a MathPad equation with `/equation`. Inside the visual equation, type a bac
 | `correlation`, `correlation coefficient`, `Pearson` | Pearson’s sample *r* and population *ρ*. The broader search also surfaces Spearman, Kendall, and partial correlation. |
 | `covariance`, `variance` | Sample and population versions, with different denominators. |
 | `semi deviation`, `semivariance` | Downside about the mean, downside below a chosen target, and explicitly labeled denominator conventions. |
-| `normal distribution`, `Bayes`, `combinations` | Densities, probabilities, and counting formulas. |
+| `probability`, `and probability`, `or probability` | Core probability operations: joint, conditional, marginal, union, complement, and independence. |
+| `odds`, `Bayes`, `at least one` | Convert probabilities and odds, update probabilities using Bayes, and use complements. |
+| `binomial`, `combinations`, `expected payoff` | Binomial exact and cumulative probabilities, counting formulas, and probability-weighted scenario returns. |
 | `Welch`, `Wilson`, `ANOVA` | Confidence intervals and hypothesis tests, including nonparametric alternatives. |
 | `regression`, `autocorrelation`, `Sortino` | Regression, forecasting, and portfolio risk formulas. |
 

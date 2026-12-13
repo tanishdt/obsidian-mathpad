@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { searchOfflineFormulas } from "../src/formula-search";
 import { toMathJaxLatex } from "../src/mathjax-compat";
-import { statisticsMatches, STATISTICS_COMMANDS, STATISTICS_FORMULAS } from "../src/statistics-formulas";
+import { isDirectStatisticsQuery, statisticsMatches, STATISTICS_COMMANDS, STATISTICS_FORMULAS } from "../src/statistics-formulas";
 
 test("statistics names and aliases share the same entries as the formula library", () => {
 	assert.equal(STATISTICS_COMMANDS.size, STATISTICS_FORMULAS.reduce((total, entry) => total + entry.aliases.length + 1, 0));
@@ -29,8 +29,8 @@ test("in-equation statistics search accepts spaces and hyphens and ranks exact m
 });
 
 test("both statistics search surfaces prioritize variants and retain exact matches", () => {
-	assert.equal(STATISTICS_FORMULAS.length, 162);
-	assert.equal(new Set(STATISTICS_FORMULAS.map(({ id }) => id)).size, 162);
+	assert.equal(STATISTICS_FORMULAS.length, 184);
+	assert.equal(new Set(STATISTICS_FORMULAS.map(({ id }) => id)).size, 184);
 	for (const lookup of [statisticsMatches, searchOfflineFormulas]) {
 		for (const query of ["standard deviation", "std dev", "stdev"]) {
 			const [population, sample] = lookup(query);
@@ -47,4 +47,19 @@ test("both statistics search surfaces prioritize variants and retain exact match
 		assert.equal(lookup("semi deviation")[0]?.id, "meansemideviation");
 		assert.equal(lookup("Spearman")[0]?.id, "spearman");
 	}
+});
+
+test("probability operations are ranked for the equation autocomplete and library", () => {
+	for (const lookup of [statisticsMatches, searchOfflineFormulas]) {
+		assert.equal(lookup("probability")[0]?.id, "equallylikely");
+		assert.equal(lookup("and probability")[0]?.id, "multiplicationrule");
+		assert.equal(lookup("or-probability")[0]?.id, "additionrule");
+		assert.equal(lookup("marginal probability")[0]?.id, "marginalprobability");
+		assert.equal(lookup("conditional probability")[0]?.id, "conditionalprobability");
+		assert.deepEqual(lookup("at least one").slice(0, 2).map(({ id }) => id), ["independentatleastone", "binomialatleastone"]);
+		assert.deepEqual(lookup("binomial").slice(0, 3).map(({ id }) => id), ["binomialprobability", "binomialcdf", "binomialatleast"]);
+		assert.deepEqual(lookup("odds").slice(0, 2).map(({ id }) => id), ["oddsfromprobability", "probabilityfromodds"]);
+	}
+	assert.equal(isDirectStatisticsQuery("aT-Least ONE"), true);
+	assert.equal(isDirectStatisticsQuery("cup"), false);
 });
