@@ -45,7 +45,7 @@ Open a MathPad equation with `/equation`. Inside the visual equation, type a bac
 | `Welch`, `Wilson`, `ANOVA` | Confidence intervals and hypothesis tests, including nonparametric alternatives. |
 | `regression`, `autocorrelation`, `Sortino` | Regression, forecasting, and portfolio risk formulas. |
 
-The **Statistics formulas** list appears when you type the backslash. Keep typing to narrow it down; spaces and hyphens work in names like `correlation coefficient` and `semi-deviation`. Select with the arrow keys and Enter, or tap the formula. Ordinary LaTeX commands such as `\alpha` still use the usual symbol suggestions.
+The **Statistics formulas** list appears when you type the backslash. This also works while editing a note or text card on an Obsidian Canvas. Each result previews the actual formula before you insert it. Keep typing to narrow it down; spaces and hyphens work in names like `correlation coefficient` and `semi-deviation`. Select with the arrow keys and Enter, or tap the formula. Ordinary LaTeX commands such as `\alpha` still use the usual symbol suggestions.
 
 Use **MathPad: Find a formula** from the command palette to read the assumptions and choose between conventions before inserting. These are formula templates, not a data-analysis engine.
 

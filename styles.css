@@ -846,7 +846,10 @@ body.mathpad-editing-inline .cm-editor div.callout .math-inline .MathJax {
 .mathpad-statistics-suggestions {
 	position: fixed;
 	z-index: calc(var(--layer-notice, 1000) + 1);
-	width: min(19rem, calc(100vw - 12px));
+	width: min(26rem, calc(100vw - 12px));
+	margin: 0;
+	inset: auto;
+	color: var(--text-normal, #222);
 	box-sizing: border-box;
 	overflow-y: auto;
 	overscroll-behavior: contain;
@@ -858,6 +861,10 @@ body.mathpad-editing-inline .cm-editor div.callout .math-inline .MathJax {
 }
 
 .mathpad-statistics-suggestions button {
+	display: flex;
+	flex-direction: column;
+	align-items: stretch;
+	gap: 4px;
 	width: 100%;
 	height: auto;
 	min-height: 34px;
@@ -866,6 +873,24 @@ body.mathpad-editing-inline .cm-editor div.callout .math-inline .MathJax {
 	white-space: normal;
 	box-shadow: none;
 	background: transparent;
+	padding: 7px 8px;
+}
+
+.mathpad-statistics-label {
+	display: flex;
+	align-items: baseline;
+	gap: 8px;
+}
+
+.mathpad-statistics-preview {
+	display: block;
+	overflow-x: auto;
+	white-space: nowrap;
+	color: var(--text-muted, #666);
+	font-family: var(--font-monospace);
+	font-size: var(--font-ui-smaller, 0.8em);
+	line-height: 1.45;
+	padding-block: 2px;
 }
 
 .mathpad-statistics-suggestions button:is(.is-current, :hover) {

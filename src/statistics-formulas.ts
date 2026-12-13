@@ -189,6 +189,7 @@ const formulaGroups: Readonly<Record<string, readonly string[]>> = {
 	variance: ["variance", "populationvariance"],
 	covariance: ["covariance", "populationcovariance"],
 	cov: ["covariance", "populationcovariance"],
+	cor: ["pearson", "populationcorrelation", "spearman", "kendalltau"],
 	correlation: ["pearson", "populationcorrelation", "spearman", "spearmanmidranks", "kendalltau", "partialcorrelation", "pointbiserial"],
 	correlationcoefficient: ["pearson", "populationcorrelation", "spearman", "spearmanmidranks", "kendalltau"],
 	pearsoncorrelation: ["pearson", "populationcorrelation"],
