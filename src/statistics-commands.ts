@@ -1,5 +1,5 @@
 import type { MathfieldElement } from "mathlive";
-import { statisticsMatches } from "./statistics-formulas";
+import { isDirectStatisticsQuery, statisticsMatches } from "./statistics-formulas";
 
 /** Extend the equation's native LaTeX mode without replacing its ordinary commands. */
 export function attachStatisticsCommands(field: MathfieldElement): WeakSet<KeyboardEvent> {
@@ -52,13 +52,14 @@ export function attachStatisticsCommands(field: MathfieldElement): WeakSet<Keybo
 			panel.scrollTop = row.offsetTop + row.offsetHeight - panel.clientHeight;
 		}
 	};
+	const usesNativeCommand = (command: string) => !isDirectStatisticsQuery(command) && Array.from(
+		doc.querySelectorAll<HTMLElement>("#mathlive-suggestion-popover [data-command]")
+	).some((row) => row.dataset.command === "\\" + command);
 	const render = () => {
 		const current = query();
 		if (current === undefined || doc.activeElement !== field) return close();
-		// If the typed command is an exact built-in (for example \sin), keep MathLive in charge.
-		const builtIn = Array.from(doc.querySelectorAll<HTMLElement>("#mathlive-suggestion-popover [data-command]"))
-			.some((row) => row.dataset.command === "\\" + current);
-		const matches = builtIn ? [] : statisticsMatches(current);
+		// Keep ordinary LaTeX built-ins, but let explicit formula names win collisions (e.g. correlation).
+		const matches = usesNativeCommand(current) ? [] : statisticsMatches(current);
 		if (matches.length === 0) return close(); // Ordinary LaTeX suggestions stay native.
 		if (current === lastQuery && panel) return;
 		lastQuery = current;
@@ -81,6 +82,12 @@ export function attachStatisticsCommands(field: MathfieldElement): WeakSet<Keybo
 		panel.replaceChildren();
 		for (const formula of choices) {
 			const button = panel.createEl("button", { text: formula.name, attr: { type: "button", tabindex: "-1" } });
+			if (formula.id === "populationstdev" || formula.id === "std-dev") {
+				const denominator = formula.id === "populationstdev" ? "N" : "n−1";
+				button.empty();
+				button.createSpan({ text: formula.name });
+				button.createSpan({ cls: "mathpad-statistics-denominator", text: `÷ ${denominator}` });
+			}
 			button.addEventListener("click", () => choose(formula.latex));
 		}
 		select(0);
@@ -89,13 +96,15 @@ export function attachStatisticsCommands(field: MathfieldElement): WeakSet<Keybo
 	field.addEventListener("mode-change", () => { if (field.mode === "latex") queueMicrotask(render); else close(); });
 	field.addEventListener("input", () => queueMicrotask(render));
 	field.addEventListener("selection-change", () => queueMicrotask(render));
+	// MathLive can notify mode changes before the first backslash is in its buffer.
+	// Read again after the native key completes, including when no input event fires.
+	field.addEventListener("keyup", () => { if (field.mode === "latex") render(); });
 	field.addEventListener("blur", close);
 	field.addEventListener("unmount", close);
 	const continuesPhrase = (key: string | null) => {
 		const current = query();
-		return (key === " " || key === "-") && !!current && !!panel && !statisticsMatches(current).some(
-			(formula) => [formula.command, ...formula.aliases].includes(current.toLowerCase())
-		);
+		// Space is part of names such as "correlation coefficient". Enter or tap inserts.
+		return (key === " " || key === "-") && !!current && !usesNativeCommand(current) && statisticsMatches(current).length > 0;
 	};
 	field.addEventListener("beforeinput", (event: InputEvent) => {
 		if (continuesPhrase(event.data)) event.preventDefault();
@@ -104,8 +113,13 @@ export function attachStatisticsCommands(field: MathfieldElement): WeakSet<Keybo
 		if (field.mode !== "latex") return;
 		const { key } = event;
 		if (key === "Enter") latexEnter.add(event);
-		if (event.ctrlKey || event.altKey || event.metaKey || !panel) return;
-		if (continuesPhrase(key) || key === "ArrowDown" || key === "ArrowUp" || key === "Enter" || key === "Escape") {
+		if (event.ctrlKey || event.altKey || event.metaKey) return;
+		if (continuesPhrase(key)) {
+			event.preventDefault();
+			event.stopImmediatePropagation();
+			return;
+		}
+		if (panel && (key === "ArrowDown" || key === "ArrowUp" || key === "Enter" || key === "Escape")) {
 			event.preventDefault();
 			event.stopImmediatePropagation();
 			if (key === "ArrowDown" || key === "ArrowUp") select(index + (key === "ArrowDown" ? 1 : -1));

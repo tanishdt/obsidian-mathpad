@@ -875,3 +875,11 @@ body.mathpad-editing-inline .cm-editor div.callout .math-inline .MathJax {
 body:has(.mathpad-statistics-suggestions) #mathlive-suggestion-popover {
 	visibility: hidden;
 }
+
+
+.mathpad-statistics-denominator {
+	margin-inline-start: auto;
+	padding-inline-start: 8px;
+	color: var(--text-muted, #666);
+	white-space: nowrap;
+}

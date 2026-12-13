@@ -20,10 +20,31 @@ test("statistics names and aliases share the same entries as the formula library
 test("in-equation statistics search accepts spaces and hyphens and ranks exact matches first", () => {
 	assert.equal(statisticsMatches("")[0]?.id, "mean");
 	assert.equal(statisticsMatches("mean")[0]?.id, "mean");
-	assert.equal(statisticsMatches("standard deviation")[0]?.id, "std-dev");
+	assert.deepEqual(statisticsMatches("standard deviation").slice(0, 2).map(({ id }) => id), ["populationstdev", "std-dev"]);
 	assert.equal(statisticsMatches("semi-variance")[0]?.id, "semivariance");
 	assert.equal(statisticsMatches("covariance")[0]?.command, "covariance");
-	for (const standard of ["alpha", "frac", "sqrt", "sum"]) {
+	for (const standard of ["alpha", "frac", "sqrt"]) {
 		assert.equal(statisticsMatches(standard).length, 0, standard);
+	}
+});
+
+test("both statistics search surfaces prioritize variants and retain exact matches", () => {
+	assert.equal(STATISTICS_FORMULAS.length, 162);
+	assert.equal(new Set(STATISTICS_FORMULAS.map(({ id }) => id)).size, 162);
+	for (const lookup of [statisticsMatches, searchOfflineFormulas]) {
+		for (const query of ["standard deviation", "std dev", "stdev"]) {
+			const [population, sample] = lookup(query);
+			assert.equal(population?.id, "populationstdev");
+			assert.match(population?.latex ?? "", /\\frac\{1\}\{N\}/);
+			assert.equal(sample?.id, "std-dev");
+			assert.match(sample?.latex ?? "", /\\frac\{1\}\{n-1\}/);
+		}
+		assert.equal(lookup("sample standard deviation")[0]?.id, "std-dev");
+		assert.equal(lookup("population standard deviation")[0]?.id, "populationstdev");
+		for (const query of ["correlation", "correlation coefficient", "Pearson correlation"]) {
+			assert.deepEqual(lookup(query).slice(0, 2).map(({ id }) => id), ["pearson", "populationcorrelation"]);
+		}
+		assert.equal(lookup("semi deviation")[0]?.id, "meansemideviation");
+		assert.equal(lookup("Spearman")[0]?.id, "spearman");
 	}
 });

@@ -1,5 +1,5 @@
 import rawFormulas from "./data/formulas.json";
-import { STATISTICS_FORMULAS } from "./statistics-formulas";
+import { isDirectStatisticsQuery, statisticsMatches, STATISTICS_FORMULAS } from "./statistics-formulas";
 
 export interface FormulaEntry {
 	id: string;
@@ -11,7 +11,6 @@ export interface FormulaEntry {
 }
 
 const statisticsIds = new Set(STATISTICS_FORMULAS.map(({ id }) => id));
-const shortcuts = new Map(STATISTICS_FORMULAS.flatMap(({ id, command, aliases }) => [command, ...aliases].map((keyword) => [keyword, id] as const)));
 const FORMULAS: readonly FormulaEntry[] = [
 	...(rawFormulas as FormulaEntry[]).filter(({ id }) => !statisticsIds.has(id)),
 	...STATISTICS_FORMULAS,
@@ -22,7 +21,7 @@ export function searchOfflineFormulas(query: string, limit = 15): FormulaEntry[]
 	if (!clean) {
 		return FORMULAS.slice(0, limit);
 	}
-	const exactStats = shortcuts.get(clean.replace(/^\\/, "").replace(/[\s-]+/g, ""));
+	const statsRank = new Map((isDirectStatisticsQuery(clean) ? statisticsMatches(clean) : []).map(({ id }, index) => [id, index]));
 	const terms = clean.split(/\s+/).filter(Boolean);
 	const scored: { entry: FormulaEntry; score: number }[] = [];
 
@@ -34,8 +33,9 @@ export function searchOfflineFormulas(query: string, limit = 15): FormulaEntry[]
 		const keywords = (entry.keywords ?? "").toLowerCase();
 		const haystack = `${name} ${topic} ${desc} ${keywords} ${latex}`;
 
-		if (entry.id === exactStats) {
-			scored.push({ entry, score: 100 });
+		const rank = statsRank.get(entry.id);
+		if (rank !== undefined) {
+			scored.push({ entry, score: 500 - rank });
 			continue;
 		}
 		let score = 0;

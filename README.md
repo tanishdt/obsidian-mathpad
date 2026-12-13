@@ -1,8 +1,10 @@
 # MathPad for Obsidian
 
-**Type plain text and get a formula, draw it by hand, or search an offline library, with a visual WYSIWYG math editor for Obsidian — 100% local, free forever, no account needed.**
+**Type equations, insert symbols, and look up formulas without leaving your note.**
 
-MathPad lets you type plain text such as `change in y / change in x` and get a proper formula, sketch equations with a lightweight client-side drawing pad, and search an offline formula library. It also turns `$...$` inline math and `$$...$$` display blocks in Obsidian's Live Preview into live visual math editors powered by [MathLive](https://github.com/arnog/mathlive), plus shortcut search. Your Markdown notes always remain plain, portable LaTeX.
+MathPad is a visual equation editor, symbol picker, and offline formula library. Open an equation with `/equation` and type `\` inside it to look up formulas by name or access LaTeX commands such as `\alpha` and `\frac`. You can also turn plain text like `change in y / change in x` into an equation or draw one by hand.
+
+There are **162 statistics and probability templates**, including distinct population and sample formulas. MathPad is free and local, with no account or internet connection required. Equations are saved as editable, standard LaTeX in your Markdown notes.
 
 ---
 
@@ -18,7 +20,7 @@ MathPad lets you type plain text such as `change in y / change in x` and get a p
 
 - **Text to Formula:** The pad opens with a Type it box that converts plain text as you type: `change in y / change in x` becomes a fraction of `\Delta y` over `\Delta x`, `(a+b)/(c+d)` becomes a proper fraction, `x^2`, `x_(i+1)`, `sqrt(x+1)`, `sum_(i=1)^n i`, Greek names (`alpha`, `theta`), `<=`, `>=`, `!=`, `+-` and `->` all work, and nested brackets are kept. Use brackets to be explicit, since `2x/3y` means `\frac{2x}{3y}`; put words in quotes to keep them as text. Everything runs locally.
 - **Draw Formula on Laptop:** Sketch equations with your mouse, trackpad, or stylus directly inside Obsidian. Local stroke grouping and 2D layout parsing convert strokes into LaTeX (`\frac`, `\sqrt`, `\sum`, `\int`, superscripts, subscripts, Greek letters, operators) in milliseconds, with clickable symbol-alternative chips and live MathLive editing.
-- **Offline Formula Library:** Search 100+ built-in formulas across Algebra, Geometry, Trigonometry, Calculus, Vector Calculus, Linear Algebra, Probability & Statistics, Physics, Chemistry, Information Theory, and Machine Learning — completely offline.
+- **Offline Formula Library:** Search built-in formulas across Algebra, Geometry, Trigonometry, Calculus, Vector Calculus, Linear Algebra, Probability & Statistics, Physics, Chemistry, Information Theory, and Machine Learning — completely offline.
 - **In-Place Visual Math Editing:** Edit inline `$...$` and block `$$...$$` formulas visually in Live Preview with fractions, roots, matrices, Greek letters, and automatic MathJax compatibility. Inline formulas match paragraph height; block formulas expand cleanly.
 - **Cross Out Terms:** Select a term (or put the cursor right after it) and click the strikethrough button or press `Ctrl/Cmd + Shift + X` to cancel it on both sides of an equation: `c + s = I + c` becomes `\cancel{c} + s = I + \cancel{c}`. Shift-click or `Ctrl/Cmd + Alt + X` crosses out only the selected term, and repeating it restores the term. Works in the Live Preview widget and the expanded editor, and the note keeps plain `\cancel{}` LaTeX.
 - **Equation Alignment:** Move any block equation left, center (default) or right from the alignment button. The choice is stored as a `% mathpad-align: left` comment inside the `$$` block, so your notes stay portable LaTeX, and it applies in Reading view too.
@@ -33,17 +35,21 @@ MathPad lets you type plain text such as `change in y / change in x` and get a p
 
 Open a MathPad equation with `/equation`. Inside the visual equation, type a backslash and the formula name, then press **Enter** or select the suggestion. For example, `\covariance` expands to the sample covariance formula. The inserted equation is editable, and your note saves ordinary LaTeX.
 
-| Try typing | Inserts |
+| Type after the backslash | What you’ll find |
 |---|---|
-| `\mean`, `\weightedmean`, `\geometricmean`, `\median`, `\mode` | Averages and measures of center |
-| `\variance`, `\populationvariance`, `\stdev`, `\iqr` | Spread and standard deviation |
-| `\covariance`, `\populationcovariance`, `\correlation`, `\spearman` | Sample or population covariance and correlation |
-| `\semivariance`, `\targetsemivariance`, `\downsidedeviation`, `\sampletargetdownsidedeviation` | Downside formulas, with explicit (n) or (n-1) denominators |
-| `\zscore`, `\standarderror`, `\bayesrule`, `\regressionslope`, `\rsquared` | Standardization, inference, probability, and regression |
+| `standard deviation` | **Population first (÷ N)**, then **sample (÷ n−1)**. The population formula uses μ; the sample uses the sample mean. |
+| `correlation`, `correlation coefficient`, `Pearson` | Pearson’s sample *r* and population *ρ*. The broader search also surfaces Spearman, Kendall, and partial correlation. |
+| `covariance`, `variance` | Sample and population versions, with different denominators. |
+| `semi deviation`, `semivariance` | Downside about the mean, downside below a chosen target, and explicitly labeled denominator conventions. |
+| `normal distribution`, `Bayes`, `combinations` | Densities, probabilities, and counting formulas. |
+| `Welch`, `Wilson`, `ANOVA` | Confidence intervals and hypothesis tests, including nonparametric alternatives. |
+| `regression`, `autocorrelation`, `Sortino` | Regression, forecasting, and portfolio risk formulas. |
 
-The **Statistics formulas** list appears when you type the backslash. Type a name such as `mean`, `standard deviation`, or `semi-variance`, then press Enter or tap the result. Ordinary commands such as `\alpha` and `\frac` still use the usual LaTeX suggestions.
+The **Statistics formulas** list appears when you type the backslash. Keep typing to narrow it down; spaces and hyphens work in names like `correlation coefficient` and `semi-deviation`. Select with the arrow keys and Enter, or tap the formula. Ordinary LaTeX commands such as `\alpha` still use the usual symbol suggestions.
 
-Use **Find a formula** to browse the same templates and read how the sample, population, and downside conventions differ.
+Use **MathPad: Find a formula** from the command palette to read the assumptions and choose between conventions before inserting. These are formula templates, not a data-analysis engine.
+
+For notation and derivations, see the [NIST Engineering Statistics Handbook](https://www.itl.nist.gov/div898/handbook/eda/eda_d.htm), and Penn State’s [Probability Theory](https://online.stat.psu.edu/stat414/) and [Mathematical Statistics](https://online.stat.psu.edu/stat415/) course notes.
 
 ## /equation
 
