@@ -38,22 +38,39 @@ function insideMathOrCode(before: string): boolean {
 	return fences % 2 === 1 || blocks.length % 2 === 0 || (lastLine.split("$").length - 1) % 2 === 1;
 }
 
-/** Moves keyboard focus into the visual editor of the new block, if one is shown. */
-function focusNewField(editor: Editor, from: number, to: number, attempts = 10): void {
+/** Focus the new widget after the slash menu and CodeMirror finish updating the note. */
+function focusNewField(editor: Editor, from: number, to: number): void {
 	const view = (editor as unknown as { cm?: { dom: HTMLElement } }).cm;
-	if (!view) {
-		return;
-	}
-	const field = Array.from(view.dom.querySelectorAll<HTMLElement>("math-field[data-from]")).find((el) => {
-		const at = Number(el.dataset.from);
-		return at >= from && at <= to;
-	}) as MathfieldElement | undefined;
-	if (field && !field.closest(".hidden")) {
-		field.focus();
-		field.position = field.lastOffset;
-	} else if (attempts > 0) {
-		view.dom.win.setTimeout(() => focusNewField(editor, from, to, attempts - 1), 30);
-	}
+	if (!view) return;
+	const doc = view.dom.ownerDocument;
+	const win = doc.defaultView;
+	if (!win) return;
+	let attempts = 16;
+	let settled = false;
+	const step = () => {
+		if (!view.dom.isConnected) return;
+		const active = doc.activeElement;
+		if (active && active !== doc.body && !view.dom.contains(active)) return;
+		const field = Array.from(view.dom.querySelectorAll<HTMLElement>("math-field[data-from][data-to]")).find((el) => {
+			const first = Number(el.dataset.from), last = Number(el.dataset.to);
+			return first >= from && last <= to && last >= first && !el.closest(".hidden") && el.getClientRects().length > 0;
+		}) as MathfieldElement | undefined;
+		if (active?.closest("math-field") && active.closest("math-field") !== field) return;
+		if (field && doc.activeElement === field) {
+			if (settled) return;
+			settled = true;
+			field.position = field.lastOffset;
+			win.requestAnimationFrame(step);
+			return;
+		}
+		const cursor = editor.posToOffset(editor.getCursor());
+		if (cursor < from || cursor > to + 1) return; // The user has moved elsewhere.
+		if (!attempts--) return;
+		settled = false;
+		if (field) field.focus();
+		win.setTimeout(step, 25);
+	};
+	win.requestAnimationFrame(step);
 }
 
 export function convertToEquation(editor: Editor, options: EquationOptions, openPopup: () => void): void {
@@ -165,11 +182,11 @@ export class EquationSuggest extends EditorSuggest<Entry> {
 			return;
 		}
 		const popup = !!(evt.target as HTMLElement | null)?.closest?.(".mathpad-equation-popup");
+		this.close();
 		convertToEquation(
 			context.editor,
 			{ mode: entry.mode, typed: { from: context.start, to: context.end }, popup },
 			() => this.openPopup(context.editor)
 		);
-		this.close();
 	}
 }

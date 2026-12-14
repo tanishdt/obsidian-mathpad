@@ -1,7 +1,7 @@
 {
 	"id": "mathpad",
 	"name": "MathPad",
-	"version": "1.3.5",
+	"version": "1.3.6",
 	"minAppVersion": "1.1.13",
 	"description": "Edit equations, insert symbols, and search an offline math formula library including 184 statistics and probability templates.",
 	"author": "Tanish",
