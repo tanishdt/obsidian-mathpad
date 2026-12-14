@@ -10,6 +10,7 @@ import {
 import { buildEquationBlock, EQUATION_COMMANDS, type EquationMode, matchEquationTrigger, paragraphRange, splitPrefix } from "./equation";
 import { maskCodeRegions } from "./math-parsing";
 import type { MathfieldElement } from "mathlive";
+import { EditorView } from "@codemirror/view";
 
 type Entry = (typeof EQUATION_COMMANDS)[number];
 
@@ -38,36 +39,38 @@ function insideMathOrCode(before: string): boolean {
 	return fences % 2 === 1 || blocks.length % 2 === 0 || (lastLine.split("$").length - 1) % 2 === 1;
 }
 
-/** Focus the new widget after the slash menu and CodeMirror finish updating the note. */
-function focusNewField(editor: Editor, from: number, to: number): void {
-	const view = (editor as unknown as { cm?: { dom: HTMLElement } }).cm;
+function getView(editor: Editor): EditorView | null {
+	const cm = (editor as unknown as { cm?: EditorView }).cm;
+	if (cm?.dom) return cm;
+	const active = activeDocument.activeElement?.closest<HTMLElement>(".cm-editor");
+	return active ? EditorView.findFromDOM(active) : null;
+}
+
+// Obsidian can refocus its source caret after the slash menu closes; wait for the actual widget.
+function focusNewField(view: EditorView | null, from: number, to: number): void {
 	if (!view) return;
-	const doc = view.dom.ownerDocument;
-	const win = doc.defaultView;
+	const doc = view.dom.ownerDocument, win = doc.defaultView;
 	if (!win) return;
-	let attempts = 16;
-	let settled = false;
+	let tries = 0, stable = 0, positioned = false, stopped = false;
+	const stop = () => { stopped = true; doc.removeEventListener("pointerdown", stop, true); doc.removeEventListener("keydown", stopOnExit, true); };
+	const stopOnExit = (event: KeyboardEvent) => { if (event.key === "Tab" || event.key === "Escape") stop(); };
+	doc.addEventListener("pointerdown", stop, true);
+	doc.addEventListener("keydown", stopOnExit, true);
 	const step = () => {
-		if (!view.dom.isConnected) return;
+		if (stopped || !view.dom.isConnected || ++tries > 20) return stop();
 		const active = doc.activeElement;
-		if (active && active !== doc.body && !view.dom.contains(active)) return;
-		const field = Array.from(view.dom.querySelectorAll<HTMLElement>("math-field[data-from][data-to]")).find((el) => {
-			const first = Number(el.dataset.from), last = Number(el.dataset.to);
-			return first >= from && last <= to && last >= first && !el.closest(".hidden") && el.getClientRects().length > 0;
-		}) as MathfieldElement | undefined;
-		if (active?.closest("math-field") && active.closest("math-field") !== field) return;
-		if (field && doc.activeElement === field) {
-			if (settled) return;
-			settled = true;
-			field.position = field.lastOffset;
-			win.requestAnimationFrame(step);
-			return;
+		if (active && active !== doc.body && !view.dom.contains(active)) return stop();
+		const field = Array.from(view.dom.querySelectorAll<MathfieldElement>("math-field[data-from][data-to]"))
+			.find(el => Number(el.dataset.from) >= from && Number(el.dataset.from) < to &&
+				Number(el.dataset.to) <= to && !el.closest(".hidden") && el.getClientRects().length > 0);
+		if (active?.closest("math-field") && active.closest("math-field") !== field) return stop();
+		if (field && (active === field || field.matches(":focus-within"))) {
+			if (!positioned) { field.position = field.lastOffset; positioned = true; }
+			if (++stable >= 4) return stop();
+		} else {
+			stable = 0;
+			field?.focus();
 		}
-		const cursor = editor.posToOffset(editor.getCursor());
-		if (cursor < from || cursor > to + 1) return; // The user has moved elsewhere.
-		if (!attempts--) return;
-		settled = false;
-		if (field) field.focus();
 		win.setTimeout(step, 25);
 	};
 	win.requestAnimationFrame(step);
@@ -77,6 +80,7 @@ export function convertToEquation(editor: Editor, options: EquationOptions, open
 	const { typed, mode, popup } = options;
 	const selected = !typed && editor.somethingSelected();
 	const cursor = typed?.from ?? editor.getCursor(selected ? "from" : "head");
+	const view = getView(editor);
 	if (insideMathOrCode(editor.getRange({ line: 0, ch: 0 }, cursor))) {
 		new Notice("The cursor is already inside math or code.");
 		return;
@@ -118,7 +122,7 @@ export function convertToEquation(editor: Editor, options: EquationOptions, open
 		return;
 	}
 	const from = editor.posToOffset(start);
-	focusNewField(editor, from, from + block.lines.join("\n").length);
+	focusNewField(view, from, from + block.lines.join("\n").length);
 }
 
 export class EquationSuggest extends EditorSuggest<Entry> {
@@ -126,7 +130,8 @@ export class EquationSuggest extends EditorSuggest<Entry> {
 		app: App,
 		private readonly enabled: () => boolean,
 		private readonly openPopup: (editor: Editor) => void,
-		private readonly openInlinePopup: (editor: Editor, range: EquationRange) => void
+		private readonly openInlinePopup: (editor: Editor, range: EquationRange) => void,
+		private readonly inlineWidgetEnabled: () => boolean
 	) {
 		super(app);
 	}
@@ -165,9 +170,7 @@ export class EquationSuggest extends EditorSuggest<Entry> {
 		el.addClass("mathpad-equation-suggestion");
 		el.createSpan({ cls: "mathpad-equation-name", text: `/${entry.name}` });
 		el.createSpan({ cls: "mathpad-equation-hint", text: entry.hint });
-		if (entry.mode !== "inline") {
-			el.createSpan({ cls: "mathpad-equation-popup", text: "↗", attr: { "aria-label": "Open in popup" } });
-		}
+		el.createSpan({ cls: "mathpad-equation-popup", text: "↗", attr: { "aria-label": "Open in popup" } });
 	}
 
 	selectSuggestion(entry: Entry, evt: MouseEvent | KeyboardEvent): void {
@@ -175,13 +178,22 @@ export class EquationSuggest extends EditorSuggest<Entry> {
 		if (!context) {
 			return;
 		}
+		const popup = !!(evt.target as HTMLElement | null)?.closest?.(".mathpad-equation-popup");
 		if (entry.mode === "inline") {
 			const { editor, start: from, end: to } = context;
+			const view = getView(editor);
 			this.close();
-			this.openInlinePopup(editor, { from, to });
+			if (popup || !view || !this.inlineWidgetEnabled()) {
+				this.openInlinePopup(editor, { from, to });
+				return;
+			}
+			const at = editor.posToOffset(from);
+			// Empty inline math needs a space between its two dollar signs.
+			editor.replaceRange("$ $", from, to);
+			editor.setCursor({ line: from.line, ch: from.ch + 1 });
+			focusNewField(view, at, at + 3);
 			return;
 		}
-		const popup = !!(evt.target as HTMLElement | null)?.closest?.(".mathpad-equation-popup");
 		this.close();
 		convertToEquation(
 			context.editor,

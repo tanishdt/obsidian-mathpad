@@ -117,7 +117,8 @@ export default class MathPadPlugin extends Plugin {
 
 		const equationPopup = (editor: Editor) => this.openEditorModal(editor, false);
 		const equations = new EquationSuggest(this.app, () => this.settings.equationSlash, equationPopup,
-			(editor, range) => this.openEditorModal(editor, true, range));
+			(editor, range) => this.openEditorModal(editor, true, range),
+			() => this.settings.enableInlineEditorMode && this.settings.enableInlineMathWidgets && !this.showRawLatex);
 		this.registerEditorSuggest(equations);
 		this.app.workspace.onLayoutReady(() => equations.prioritise());
 		this.registerEvent(this.app.workspace.on("layout-change", () => equations.prioritise()));
@@ -251,7 +252,7 @@ export default class MathPadPlugin extends Plugin {
 		this.registerEditorExtension(
 			createInlineMathExtension({
 				getSettings: () => this.settings,
-				openEditorWindow: (view, position, inline) => this.openEditorWindowAt(view, position, inline),
+				openEditorWindow: (view, range, inline) => this.openEditorWindowAt(view, range, inline),
 				openDrawPad: (target) => this.openDrawPad(target),
 				openFormulaLibrary: (insert) => this.openFormulaLibrary(insert),
 				openHelp: () => this.openHelp(),
@@ -404,18 +405,23 @@ export default class MathPadPlugin extends Plugin {
 		this.openEditorModal(view.editor, inline);
 	}
 
-	private openEditorWindowAt(view: EditorView, position: number, inline: boolean): void {
-		let editor: Editor | undefined;
-		this.app.workspace.iterateAllLeaves((leaf) => {
-			if (leaf.view instanceof MarkdownView && leaf.view.containerEl.contains(view.dom)) {
-				editor = leaf.view.editor;
-			}
-		});
-		if (!editor) {
-			return;
-		}
-		editor.setCursor(editor.offsetToPos(position));
-		this.openEditorModal(editor, inline);
+	private openEditorWindowAt(view: EditorView, range: { from: number; to: number; text: string }, inline: boolean): void {
+		new MathPadEditorModal(this.app, null, {
+			openDrawPad: (target) => this.openDrawPad(target),
+			openFormulaLibrary: (insert) => this.openFormulaLibrary(insert),
+			openHelp: () => this.openHelp(),
+			openGuide: () => this.openGuide(),
+		}, inline, undefined, {
+			text: range.text,
+			replace: (value) => {
+				if (value === range.text) return;
+				if (!view.dom.isConnected || view.state.readOnly || view.state.sliceDoc(range.from, range.to) !== range.text) {
+					new Notice("This equation is no longer available in its original editor. Reopen it to make changes.");
+					return;
+				}
+				view.dispatch({ changes: { from: range.from, to: range.to, insert: value }, selection: { anchor: range.from + value.length } });
+			},
+		}).open();
 	}
 
 	openDrawPad(target: FormulaTarget, focusText = false): void {

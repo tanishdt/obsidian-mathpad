@@ -18,6 +18,11 @@ import {
 import { findEnclosingMath, parseMathSelection } from "./math-parsing";
 import { toMathJaxLatex } from "./mathjax-compat";
 
+export interface WidgetEditorTarget {
+	text: string;
+	replace: (value: string) => void;
+}
+
 export interface EditorModalHooks {
 	openDrawPad: (target: FormulaTarget) => void;
 	openFormulaLibrary: (insert: (latex: string) => boolean) => void;
@@ -38,10 +43,11 @@ export class MathPadEditorModal extends Modal {
 
 	constructor(
 		app: App,
-		private readonly editor: Editor,
+		private readonly editor: Editor | null,
 		private readonly hooks: EditorModalHooks,
 		private readonly inline = false,
-		private readonly commandRange?: EquationRange
+		private readonly commandRange?: EquationRange,
+		private readonly widgetTarget?: WidgetEditorTarget
 	) {
 		super(app);
 	}
@@ -100,16 +106,17 @@ export class MathPadEditorModal extends Modal {
 		const keyboardHost = createDiv({ cls: "mathpad-virt-keyboard" });
 		root?.append(keyboardHost);
 
-		const target = this.commandRange ? { ...this.commandRange, text: "" } : this.resolveSelectionTarget();
-		if (this.commandRange) {
-			this.originalCommand = this.editor.getRange(target.from, target.to);
+		const target = this.widgetTarget ? { text: this.widgetTarget.text, from: undefined, to: undefined }
+			: this.commandRange ? { ...this.commandRange, text: "" } : this.resolveSelectionTarget();
+		if (this.commandRange && this.editor) {
+			this.originalCommand = this.editor.getRange(this.commandRange.from, this.commandRange.to);
 		}
 		this.replaceFrom = target.from;
 		this.replaceTo = target.to;
 
 		const parsed = parseMathSelection(target.text, this.inline);
-		this.resultTemplate = parsed.resultRenderTemplate;
-		const initial = this.inline ? { body: parsed.initialLatex, align: "center" as EquationAlign } : readAlignment(parsed.initialLatex);
+		this.resultTemplate = (body) => this.widgetTarget && this.inline && !body.trim() ? "$ $" : parsed.resultRenderTemplate(body);
+		const initial = this.inline ? { body: parsed.initialLatex.trim() ? parsed.initialLatex : "", align: "center" as EquationAlign } : readAlignment(parsed.initialLatex);
 		this.align = initial.align;
 		this.renderedResult = this.resultTemplate(parsed.initialLatex);
 
@@ -142,7 +149,7 @@ export class MathPadEditorModal extends Modal {
 		moveVirtualKeyboard(keyboardHost);
 		contentEl.addClass("mathpad-modal-content");
 		contentEl.appendChild(this.mfe);
-		this.focusWhenShown();
+		this.focusWhenShown(true);
 	}
 
 	private updateResult(value: string): void {
@@ -150,12 +157,14 @@ export class MathPadEditorModal extends Modal {
 		this.renderedResult = this.resultTemplate(this.inline ? body : withAlignment(body, this.align));
 	}
 
-	private focusWhenShown(): void {
+	private focusWhenShown(atEnd = false): void {
 		const win = this.contentEl.win;
 		const doc = this.contentEl.doc;
 		const deadline = Date.now() + 1000;
 		const step = () => {
-			if (!this.mfe?.isConnected || doc.activeElement === this.mfe) {
+			if (!this.mfe?.isConnected) return;
+			if (doc.activeElement === this.mfe) {
+				if (atEnd) this.mfe.position = this.mfe.lastOffset;
 				return;
 			}
 			const active = doc.activeElement;
@@ -163,6 +172,10 @@ export class MathPadEditorModal extends Modal {
 				return;
 			}
 			this.mfe.focus();
+			if (doc.activeElement === this.mfe && atEnd) {
+				this.mfe.position = this.mfe.lastOffset;
+				return;
+			}
 			if (Date.now() < deadline) {
 				win.requestAnimationFrame(step);
 			}
@@ -171,6 +184,7 @@ export class MathPadEditorModal extends Modal {
 	}
 
 	private resolveSelectionTarget(): { text: string; from: EditorPosition; to: EditorPosition } {
+		if (!this.editor) throw new Error("No editor selection is available.");
 		const selection = this.editor.getSelection();
 		const from = this.editor.getCursor("from");
 		const to = this.editor.getCursor("to");
@@ -204,6 +218,7 @@ export class MathPadEditorModal extends Modal {
 
 		addTool("Draw formula", "pencil-line", () => this.openDrawPad());
 		addTool("Find formula", "search", () => this.openFormulaLibrary());
+		if (this.widgetTarget) addTool("Delete equation", "trash-2", () => { this.renderedResult = ""; this.close(); });
 		const crossOut = (bothSides: boolean) => {
 			if (!this.mfe) {
 				return;
@@ -316,7 +331,8 @@ export class MathPadEditorModal extends Modal {
 			this.scope.unregister(this.insertHotkey);
 			this.insertHotkey = undefined;
 		}
-		if (this.renderedResult === undefined || !this.replaceFrom || !this.replaceTo) {
+		if (this.widgetTarget && this.renderedResult !== undefined) { this.widgetTarget.replace(this.renderedResult); return; }
+		if (!this.editor || this.renderedResult === undefined || !this.replaceFrom || !this.replaceTo) {
 			return;
 		}
 		if (this.commandRange && (!this.renderedResult || this.editor.getRange(this.replaceFrom, this.replaceTo) !== this.originalCommand)) {

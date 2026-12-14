@@ -19,7 +19,7 @@ import {
 import type { MathfieldElement } from "mathlive";
 import { Menu, setIcon } from "obsidian";
 import { type EquationAlign, readAlignment, withAlignment } from "./equation-align";
-import { collectMathRanges, type MathRange } from "./math-parsing";
+import { collectMathRanges, mathWidgetRange, type MathRange } from "./math-parsing";
 import { toMathJaxLatex } from "./mathjax-compat";
 
 export { collectMathRanges, maskCodeRegions } from "./math-parsing";
@@ -50,7 +50,7 @@ interface MathFieldEntry {
 
 export interface InlineEditorHooks {
 	getSettings: () => MathPadSettings;
-	openEditorWindow: (view: EditorView, position: number, inline: boolean) => void;
+	openEditorWindow: (view: EditorView, range: { from: number; to: number; text: string }, inline: boolean) => void;
 	openDrawPad: (target: FormulaTarget) => void;
 	openFormulaLibrary: (insert: (latex: string) => boolean) => void;
 	openHelp: () => void;
@@ -81,7 +81,7 @@ class MathPadInlineWidget extends WidgetType {
 		private readonly selected = false
 	) {
 		super();
-		const parsed = isInline ? { body: equation, align: "center" as EquationAlign } : readAlignment(equation);
+		const parsed = isInline ? { body: equation.trim() ? equation : "", align: "center" as EquationAlign } : readAlignment(equation);
 		this.body = parsed.body;
 		this.align = parsed.align;
 	}
@@ -175,12 +175,10 @@ class MathPadInlineWidget extends WidgetType {
 	private bindEvents(wrapper: HTMLDivElement, mfe: MathfieldElement, view: EditorView): void {
 		const dispatchChange = (rawLatex: string) => {
 			const body = toMathJaxLatex(rawLatex);
-			const nextLatex = this.isInline ? body : withAlignment(body, this.align);
+			const nextLatex = this.isInline ? (body || " ") : withAlignment(body, this.align);
 			const from = Number.parseInt(mfe.dataset.from ?? "", 10);
 			const to = Number.parseInt(mfe.dataset.to ?? "", 10);
-			if (Number.isNaN(from) || Number.isNaN(to)) {
-				return;
-			}
+			if (!mfe.isConnected || view.state.readOnly || !mathWidgetRange(view.state.doc.toString(), from, to, this.isInline)) return;
 			view.dispatch({
 				changes: { from, to, insert: nextLatex },
 			});
@@ -291,9 +289,20 @@ class MathPadInlineWidget extends WidgetType {
 			);
 			alignButton.dataset.align = this.align;
 		}
+		const currentRange = () => mathWidgetRange(
+			view.state.doc.toString(), Number(mfe.dataset.from), Number(mfe.dataset.to), this.isInline,
+		);
 		addButton("mathpad-widget-expand-button", "maximize-2", "Expand editor", () => {
-			const from = Number.parseInt(mfe.dataset.from ?? `${this.span.from}`, 10);
-			this.hooks.openEditorWindow(view, from, this.isInline);
+			if (mfe.dataset.hasUnsavedChanges === "true") dispatchChange(mfe.value);
+			const range = currentRange();
+			if (range) this.hooks.openEditorWindow(view, range, this.isInline);
+		});
+		addButton("mathpad-widget-delete-button", "trash-2", "Delete equation", () => {
+			const range = currentRange();
+			if (!range || view.state.readOnly) return;
+			mfe.dataset.hasUnsavedChanges = "false";
+			view.dispatch({ changes: { from: range.from, to: range.to, insert: "" }, selection: EditorSelection.cursor(range.from) });
+			view.focus();
 		});
 		addButton("mathpad-widget-help-button", "circle-help", "Help: how to type math", () => {
 			this.hooks.openHelp();

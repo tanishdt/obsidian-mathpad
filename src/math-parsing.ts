@@ -64,6 +64,16 @@ export function parseMathSelection(selectionText: string, inline: boolean): Pars
 	};
 }
 
+/** Resolve the exact delimiters for an existing MathPad widget. */
+export function mathWidgetRange(source: string, from: number, to: number, inline: boolean): { from: number; to: number; text: string } | null {
+	const size = inline ? 1 : 2;
+	const delimiter = "$".repeat(size);
+	if (!Number.isInteger(from) || !Number.isInteger(to) || from < size || to < from || to + size > source.length
+		|| source.slice(from - size, from) !== delimiter || source.slice(to, to + size) !== delimiter
+		|| (inline && (source[from - 2] === "$" || source[to + 1] === "$"))) return null;
+	return { from: from - size, to: to + size, text: source.slice(from - size, to + size) };
+}
+
 export function findEnclosingMath(text: string, offset: number): { from: number; to: number } | null {
 	let inlineStart: number | null = null;
 	let blockStart: number | null = null;
