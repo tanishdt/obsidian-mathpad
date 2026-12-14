@@ -2,27 +2,11 @@
 
 **Write equations the way you think them, then edit them visually.** MathPad turns plain text or handwriting into editable LaTeX, autocompletes symbols and probability formulas right inside an equation, and keeps your work in your Markdown notes. Free, open source, and offline.
 
-## Start here: type an equation in a note
+## Latest release
 
-1. Open an Obsidian note in **Live Preview**.
-2. On its own line, type `change in y / change in x /equation`. Choose the `/equation` suggestion and press **Enter**.
-3. MathPad reads `change in` as **Δ** and `/` as a fraction. Click the result to edit it in place.
+[1.3.9](https://github.com/tanishdt/obsidian-mathpad/releases/tag/1.3.9)
 
-![MathPad demo showing the /equation menu beside the editable fraction Δy over Δx](docs/images/equation-delta-demo.webp)
-
-*Demo note: the typed line on the left becomes editable math on the right.*
-
-$$
-\frac{\Delta y}{\Delta x}
-$$
-
-```latex
-\frac{\Delta y}{\Delta x}
-```
-
-Try `(a+b)/(c+d) /equation` for grouped fractions or `x^2 + sqrt(x+1) /equation` for powers and roots. Type `/equation` on an empty line for a blank editor. Use `/equation block` to convert a whole paragraph into rows aligned on `=`. To insert math without converting the sentence, type `/equation inline` where the equation should go and choose it from the suggestion menu. The visual editor inserts `$...# MathPad for Obsidian
-
-**Write equations the way you think them, then edit them visually.** MathPad turns plain text or handwriting into editable LaTeX, autocompletes symbols and probability formulas right inside an equation, and keeps your work in your Markdown notes. Free, open source, and offline.
+New equation fields get focus in Canvas even when the card editor restores its caret. Type `\xbar` and `\ybar` inside a field for standalone mean symbols. This release also includes the inline slash command, Canvas expansion, equation deletion, and the Reading View infinity fix. See [how to insert equations](#start-here-type-an-equation-in-a-note) or browse [all formulas](#all-formulas).
 
 ## Start here: type an equation in a note
 
@@ -42,7 +26,14 @@ $$
 \frac{\Delta y}{\Delta x}
 ```
 
-Try `(a+b)/(c+d) /equation` for grouped fractions or `x^2 + sqrt(x+1) /equation` for powers and roots. Type `/equation` on an empty line for a blank editor.  in place of the command and leaves the surrounding text alone. In a Markdown table the slash command inserts inline math instead. The suggestion starts at `/eq`; click its ↗ control to open the expanded editor. If another slash menu intercepts it, use **MathPad: Convert line or selection to equation**.
+Try `(a+b)/(c+d) /equation` for grouped fractions or `x^2 + sqrt(x+1) /equation` for powers and roots.
+
+- **On its own line:** Type `/equation` on an empty line, or append it to a line of plain-text math. Use `/equation block` to convert multiple lines into an aligned equation.
+- **Inside a sentence:** Type `/equation inline` where you want the equation. It leaves the rest of the sentence intact and saves the math as `$...$`.
+- **In a Canvas text card:** Open the card for editing and use the same slash commands. With MathPad’s visual widgets enabled, the cursor goes inside the new equation. Use **Expand editor** for a larger workspace or **Delete equation** to remove it. The ↗ beside a slash suggestion opens the expanded editor directly.
+- **For symbols and formulas:** Type a backslash inside the visual field. Try `\xbar` for x̄, `\ybar` for ȳ, or `\infinity` for ∞. Look up `\correlation` or `\conditionalprobability` to preview and insert a template. Infinity saves as `\infty` so it renders in Reading View too.
+
+The slash menu starts at `/eq`. If another menu intercepts it, use **MathPad: Convert line or selection to equation**.
 
 **[Install with BRAT](#installation)** · **[What you can do](#what-you-can-do)** · **[Custom shorthands](#custom-shorthands)** · **[Symbols and shortcuts](#symbols-and-shortcuts)** · **[All formulas](#all-formulas)** · **[Commands and settings](#commands-and-settings)**
 
