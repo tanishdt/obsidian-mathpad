@@ -775,7 +775,7 @@ npm run build
 - Formula references: [NIST Engineering Statistics Handbook](https://www.itl.nist.gov/div898/handbook/eda/eda_d.htm), Penn State [Probability Theory](https://online.stat.psu.edu/stat414/) and [Mathematical Statistics](https://online.stat.psu.edu/stat415/).
 - Built with [MathLive](https://github.com/arnog/mathlive) and the [Obsidian Plugin API](https://github.com/obsidianmd/obsidian-api).
 
-[MIT](LICENSE) © 2026 [Tanish](https://tanish.digital)
+[MIT](LICENSE) © 2026 [Tanish Vijay](https://tanish.digital/)
 
 ## Reuse and attribution
 
