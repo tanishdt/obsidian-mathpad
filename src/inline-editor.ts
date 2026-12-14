@@ -1,3 +1,4 @@
+import { observeMathfieldValue } from "./mathfield-value";
 import type { Text } from "@codemirror/state";
 import {
 	EditorSelection,
@@ -308,24 +309,20 @@ class MathPadInlineWidget extends WidgetType {
 			this.hooks.openHelp();
 		});
 
-		if (this.hooks.getSettings().immediateInlineUpdate) {
-			mfe.addEventListener("input", () => {
-				if (this.body !== toMathJaxLatex(mfe.value)) {
-					dispatchChange(mfe.value);
-				}
-			});
-		} else {
-			mfe.addEventListener("input", () => {
-				mfe.dataset.hasUnsavedChanges = "true";
-			});
+		const sync = (value: string) => {
+			if (toMathJaxLatex(value) === this.body) return;
+			if (this.hooks.getSettings().immediateInlineUpdate) dispatchChange(value);
+			else mfe.dataset.hasUnsavedChanges = "true";
+		};
+		observeMathfieldValue(mfe, sync);
+		if (!this.hooks.getSettings().immediateInlineUpdate) {
 			mfe.addEventListener("blur", () => {
-				if (mfe.dataset.hasUnsavedChanges !== "true") {
-					return;
-				}
-				if (toMathJaxLatex(mfe.value) !== this.body) {
-					dispatchChange(mfe.value);
-				}
-				mfe.dataset.hasUnsavedChanges = "false";
+				queueMicrotask(() => {
+					if (mfe.matches(":focus-within") || mfe.mode === "latex") return;
+					// The native command may have committed during blur without an input event.
+					if (toMathJaxLatex(mfe.value) !== this.body) dispatchChange(mfe.value);
+					mfe.dataset.hasUnsavedChanges = "false";
+				});
 			});
 		}
 

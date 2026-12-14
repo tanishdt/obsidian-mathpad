@@ -1,7 +1,15 @@
 import { STATISTICS_COMMANDS } from "./statistics-formulas";
 
+export const INFINITY_LATEX = "\\infty";
+
+/** Match the typed name, without taking over the native infimum operator. */
+export function matchesInfinityCommand(command: string): boolean {
+	return command.length >= 4 && "infinity".startsWith(command.toLowerCase());
+}
+
 // Translates MathLive-specific LaTeX tokens into standard LaTeX supported by Obsidian's MathJax.
 const MATHJAX_REPLACEMENTS: Record<string, string> = {
+	infinity: INFINITY_LATEX,
 	differentialD: "\\mathrm{d}",
 	capitalDifferentialD: "\\mathrm{D}",
 	exponentialE: "\\mathrm{e}",

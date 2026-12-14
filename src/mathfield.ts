@@ -1,3 +1,4 @@
+import { observeMathfieldValue } from "./mathfield-value";
 import type { MathfieldElement } from "mathlive";
 import { type Menu, Notice } from "obsidian";
 import { registerBundledMathFonts } from "./fonts";
@@ -364,9 +365,7 @@ export function createMathfield(config: MathfieldConfig): MathfieldElement {
 	}
 
 	if (config.onInput) {
-		mfe.addEventListener("input", () => {
-			config.onInput?.(mfe.value);
-		});
+		observeMathfieldValue(mfe, config.onInput);
 	}
 
 	return mfe;

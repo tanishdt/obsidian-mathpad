@@ -4,7 +4,7 @@ import rawTopics from "../src/data/help-topics.json";
 import { searchOfflineFormulas } from "../src/formula-search";
 import { OfflineHelpIndex, type HelpTopic } from "../src/help-search";
 import { collectMathRanges, findEnclosingMath, maskCodeRegions, parseMathSelection } from "../src/math-parsing";
-import { toMathJaxLatex } from "../src/mathjax-compat";
+import { matchesInfinityCommand, toMathJaxLatex } from "../src/mathjax-compat";
 import { parseShorthands, toMathfieldSnippet, toSourceSnippet } from "../src/shorthands-core";
 
 test("toMathJaxLatex normalizes MathLive tokens and placeholders", () => {
@@ -12,6 +12,16 @@ test("toMathJaxLatex normalizes MathLive tokens and placeholders", () => {
 	assert.equal(toMathJaxLatex("x^\\N + \\rarr"), "x^{\\mathbb{N}} + \\rightarrow");
 	assert.equal(toMathJaxLatex("\\frac{\\placeholder{}}{2}"), "\\frac{}{2}");
 	assert.equal(toMathJaxLatex("\\exponentialE^{\\imaginaryI\\pi}"), "\\mathrm{e}^{\\mathrm{i}\\pi}");
+});
+
+test("infinity autocomplete preserves the native infimum command", () => {
+	assert.ok(matchesInfinityCommand("infi"));
+	assert.ok(matchesInfinityCommand("infinity"));
+	assert.ok(!matchesInfinityCommand("inf"));
+	assert.ok(!matchesInfinityCommand("infty"));
+	assert.ok(!matchesInfinityCommand("infinityX"));
+	assert.equal(toMathJaxLatex(String.raw`\frac{1}{\infinity}`), String.raw`\frac{1}{\infty}`);
+	assert.equal(toMathJaxLatex(String.raw`\inf_{x>0} f(x)+\infty`), String.raw`\inf_{x>0} f(x)+\infty`);
 });
 
 test("maskCodeRegions and collectMathRanges ignore $ inside code", () => {

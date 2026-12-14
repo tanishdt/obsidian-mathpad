@@ -1,7 +1,10 @@
 import type { MathfieldElement } from "mathlive";
 import { finishRenderMath, loadMathJax, renderMath } from "obsidian";
+import { INFINITY_LATEX, matchesInfinityCommand } from "./mathjax-compat";
 import { suggestionPortal } from "./suggestion-portal";
 import { isDirectStatisticsQuery, statisticsMatches } from "./statistics-formulas";
+
+const infinityChoice = { id: "infinity", name: "Infinity", latex: INFINITY_LATEX };
 
 /** Extend the equation's native LaTeX mode without replacing its ordinary commands. */
 export function attachStatisticsCommands(field: MathfieldElement): WeakSet<KeyboardEvent> {
@@ -9,7 +12,7 @@ export function attachStatisticsCommands(field: MathfieldElement): WeakSet<Keybo
 	const owner = () => field.ownerDocument;
 	const isFocused = () => field.matches(":focus-within") || owner().activeElement === field;
 	let panel: HTMLElement | undefined;
-	let choices: ReturnType<typeof statisticsMatches> = [];
+	let choices: { id: string; name: string; latex: string }[] = [];
 	let index = 0;
 	let lastQuery: string | undefined;
 	let unwatch: (() => void) | undefined;
@@ -65,7 +68,8 @@ export function attachStatisticsCommands(field: MathfieldElement): WeakSet<Keybo
 		const current = query();
 		if (current === undefined || !isFocused()) return close();
 		// Keep ordinary LaTeX built-ins, but let explicit formula names win collisions (e.g. correlation).
-		const matches = usesNativeCommand(current) ? [] : statisticsMatches(current);
+		const matches = matchesInfinityCommand(current) ? [infinityChoice]
+			: usesNativeCommand(current) ? [] : statisticsMatches(current);
 		if (matches.length === 0) return close(); // Ordinary LaTeX suggestions stay native.
 		if (current === lastQuery && panel) return;
 		const { doc } = suggestionPortal(field);
@@ -75,7 +79,7 @@ export function attachStatisticsCommands(field: MathfieldElement): WeakSet<Keybo
 		if (!panel) {
 			panel = doc.body.createDiv({ cls: "mathpad-statistics-suggestions" });
 			panel.setAttribute("role", "group");
-			panel.setAttribute("aria-label", "Statistics formulas");
+			panel.setAttribute("aria-label", "Equation suggestions");
 			panel.addEventListener("mousedown", (event) => event.preventDefault());
 			const win = doc.defaultView;
 			// Canvas cards can be transformed, clipped, or stacked above ordinary menus.
@@ -153,7 +157,16 @@ export function attachStatisticsCommands(field: MathfieldElement): WeakSet<Keybo
 		if (field.mode !== "latex") return;
 		const { key } = event;
 		if (key === "Enter") latexEnter.add(event);
-		if (event.ctrlKey || event.altKey || event.metaKey) return;
+		if (event.ctrlKey || event.altKey || event.metaKey || event.isComposing) return;
+		if (key === "Enter") {
+			const command = query();
+			if (command && matchesInfinityCommand(command)) {
+				event.preventDefault();
+				event.stopImmediatePropagation();
+				choose(INFINITY_LATEX);
+				return;
+			}
+		}
 		if (continuesPhrase(key)) {
 			event.preventDefault();
 			event.stopImmediatePropagation();
