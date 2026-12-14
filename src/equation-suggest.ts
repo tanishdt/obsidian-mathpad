@@ -9,7 +9,7 @@ import {
 } from "obsidian";
 import { buildEquationBlock, EQUATION_COMMANDS, type EquationMode, matchEquationTrigger, paragraphRange, splitPrefix } from "./equation";
 import { maskCodeRegions } from "./math-parsing";
-import type { MathfieldElement } from "mathlive";
+import { focusNewField } from "./equation-focus";
 import { EditorView } from "@codemirror/view";
 
 type Entry = (typeof EQUATION_COMMANDS)[number];
@@ -28,6 +28,7 @@ export interface EquationOptions {
 	/** Range of the typed "/equation", which is removed. */
 	typed?: EquationRange;
 	popup?: boolean;
+	view?: EditorView | null;
 }
 
 function insideMathOrCode(before: string): boolean {
@@ -46,41 +47,11 @@ function getView(editor: Editor): EditorView | null {
 	return active ? EditorView.findFromDOM(active) : null;
 }
 
-// Obsidian can refocus its source caret after the slash menu closes; wait for the actual widget.
-function focusNewField(view: EditorView | null, from: number, to: number): void {
-	if (!view) return;
-	const doc = view.dom.ownerDocument, win = doc.defaultView;
-	if (!win) return;
-	let tries = 0, stable = 0, positioned = false, stopped = false;
-	const stop = () => { stopped = true; doc.removeEventListener("pointerdown", stop, true); doc.removeEventListener("keydown", stopOnExit, true); };
-	const stopOnExit = (event: KeyboardEvent) => { if (event.key === "Tab" || event.key === "Escape") stop(); };
-	doc.addEventListener("pointerdown", stop, true);
-	doc.addEventListener("keydown", stopOnExit, true);
-	const step = () => {
-		if (stopped || !view.dom.isConnected || ++tries > 20) return stop();
-		const active = doc.activeElement;
-		if (active && active !== doc.body && !view.dom.contains(active)) return stop();
-		const field = Array.from(view.dom.querySelectorAll<MathfieldElement>("math-field[data-from][data-to]"))
-			.find(el => Number(el.dataset.from) >= from && Number(el.dataset.from) < to &&
-				Number(el.dataset.to) <= to && !el.closest(".hidden") && el.getClientRects().length > 0);
-		if (active?.closest("math-field") && active.closest("math-field") !== field) return stop();
-		if (field && (active === field || field.matches(":focus-within"))) {
-			if (!positioned) { field.position = field.lastOffset; positioned = true; }
-			if (++stable >= 4) return stop();
-		} else {
-			stable = 0;
-			field?.focus();
-		}
-		win.setTimeout(step, 25);
-	};
-	win.requestAnimationFrame(step);
-}
-
 export function convertToEquation(editor: Editor, options: EquationOptions, openPopup: () => void): void {
 	const { typed, mode, popup } = options;
 	const selected = !typed && editor.somethingSelected();
 	const cursor = typed?.from ?? editor.getCursor(selected ? "from" : "head");
-	const view = getView(editor);
+	const view = options.view ?? getView(editor);
 	if (insideMathOrCode(editor.getRange({ line: 0, ch: 0 }, cursor))) {
 		new Notice("The cursor is already inside math or code.");
 		return;
@@ -194,10 +165,11 @@ export class EquationSuggest extends EditorSuggest<Entry> {
 			focusNewField(view, at, at + 3);
 			return;
 		}
+		const view = getView(context.editor);
 		this.close();
 		convertToEquation(
 			context.editor,
-			{ mode: entry.mode, typed: { from: context.start, to: context.end }, popup },
+			{ mode: entry.mode, typed: { from: context.start, to: context.end }, popup, view },
 			() => this.openPopup(context.editor)
 		);
 	}

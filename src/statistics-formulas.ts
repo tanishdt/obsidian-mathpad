@@ -9,6 +9,8 @@ function entry(command: string, name: string, latex: string, description: string
 
 export const STATISTICS_FORMULAS: readonly StatsFormula[] = [
 	entry("mean", "Arithmetic mean", raw`\bar x=\frac{1}{n}\sum_{i=1}^{n}x_i`, "Sum of observations divided by the number of observations.", ["arithmeticmean", "average"]),
+	entry("xbar", "X bar", raw`\bar{x}`, "Sample mean symbol for x.", ["barx"]),
+	entry("ybar", "Y bar", raw`\bar{y}`, "Sample mean symbol for y.", ["bary"]),
 	entry("weightedmean", "Weighted mean", raw`\bar x_w=\frac{\sum_{i=1}^n w_i x_i}{\sum_{i=1}^n w_i}`, "The weights need not sum to one. Their sum must be nonzero."),
 	entry("geometricmean", "Geometric mean", raw`G=\left(\prod_{i=1}^n x_i\right)^{1/n}`, "For positive observations. For returns, use 1 + each return, then subtract 1 from their geometric mean.", ["geomean"]),
 	entry("harmonicmean", "Harmonic mean", raw`H=\frac{n}{\sum_{i=1}^n 1/x_i}`, "For positive observations, often used to average comparable rates.", ["harmean"]),
