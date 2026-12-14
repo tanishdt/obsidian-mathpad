@@ -17,10 +17,15 @@ interface SuggestRegistry {
 	editorSuggest?: { suggests?: unknown[] };
 }
 
+export interface EquationRange {
+	from: EditorPosition;
+	to: EditorPosition;
+}
+
 export interface EquationOptions {
-	mode: EquationMode;
+	mode: Exclude<EquationMode, "inline">;
 	/** Range of the typed "/equation", which is removed. */
-	typed?: { from: EditorPosition; to: EditorPosition };
+	typed?: EquationRange;
 	popup?: boolean;
 }
 
@@ -103,7 +108,8 @@ export class EquationSuggest extends EditorSuggest<Entry> {
 	constructor(
 		app: App,
 		private readonly enabled: () => boolean,
-		private readonly openPopup: (editor: Editor) => void
+		private readonly openPopup: (editor: Editor) => void,
+		private readonly openInlinePopup: (editor: Editor, range: EquationRange) => void
 	) {
 		super(app);
 	}
@@ -142,12 +148,20 @@ export class EquationSuggest extends EditorSuggest<Entry> {
 		el.addClass("mathpad-equation-suggestion");
 		el.createSpan({ cls: "mathpad-equation-name", text: `/${entry.name}` });
 		el.createSpan({ cls: "mathpad-equation-hint", text: entry.hint });
-		el.createSpan({ cls: "mathpad-equation-popup", text: "↗", attr: { "aria-label": "Open in popup" } });
+		if (entry.mode !== "inline") {
+			el.createSpan({ cls: "mathpad-equation-popup", text: "↗", attr: { "aria-label": "Open in popup" } });
+		}
 	}
 
 	selectSuggestion(entry: Entry, evt: MouseEvent | KeyboardEvent): void {
 		const context = this.context;
 		if (!context) {
+			return;
+		}
+		if (entry.mode === "inline") {
+			const { editor, start: from, end: to } = context;
+			this.close();
+			this.openInlinePopup(editor, { from, to });
 			return;
 		}
 		const popup = !!(evt.target as HTMLElement | null)?.closest?.(".mathpad-equation-popup");

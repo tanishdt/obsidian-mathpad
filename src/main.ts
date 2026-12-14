@@ -14,7 +14,7 @@ import {
 } from "obsidian";
 import { DrawModal } from "./draw-modal";
 import { MathPadEditorModal } from "./editor-modal";
-import { convertToEquation, EquationSuggest } from "./equation-suggest";
+import { convertToEquation, EquationSuggest, type EquationRange } from "./equation-suggest";
 import { registerBundledMathFonts } from "./fonts";
 import { FormulaLibraryModal } from "./formula-library";
 import { GuideModal } from "./guide-modal";
@@ -116,7 +116,8 @@ export default class MathPadPlugin extends Plugin {
 		});
 
 		const equationPopup = (editor: Editor) => this.openEditorModal(editor, false);
-		const equations = new EquationSuggest(this.app, () => this.settings.equationSlash, equationPopup);
+		const equations = new EquationSuggest(this.app, () => this.settings.equationSlash, equationPopup,
+			(editor, range) => this.openEditorModal(editor, true, range));
 		this.registerEditorSuggest(equations);
 		this.app.workspace.onLayoutReady(() => equations.prioritise());
 		this.registerEvent(this.app.workspace.on("layout-change", () => equations.prioritise()));
@@ -379,7 +380,7 @@ export default class MathPadPlugin extends Plugin {
 		);
 	}
 
-	openEditorModal(editor: Editor, inline: boolean): void {
+	openEditorModal(editor: Editor, inline: boolean, commandRange?: EquationRange): void {
 		new MathPadEditorModal(
 			this.app,
 			editor,
@@ -389,7 +390,8 @@ export default class MathPadPlugin extends Plugin {
 				openHelp: () => this.openHelp(),
 				openGuide: () => this.openGuide(),
 			},
-			inline
+			inline,
+			commandRange
 		).open();
 	}
 

@@ -7,6 +7,7 @@ const HEADING = /^#{1,6}\s+/;
 export const EQUATION_COMMANDS = [
 	{ mode: "line", name: "equation", hint: "Turn this line into an equation" },
 	{ mode: "block", name: "equation block", hint: "Turn this paragraph into an equation" },
+	{ mode: "inline", name: "equation inline", hint: "Insert math here without changing the rest of the line" },
 ] as const;
 
 export type EquationMode = (typeof EQUATION_COMMANDS)[number]["mode"];

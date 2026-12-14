@@ -20,7 +20,29 @@ $$
 \frac{\Delta y}{\Delta x}
 ```
 
-Try `(a+b)/(c+d) /equation` for grouped fractions or `x^2 + sqrt(x+1) /equation` for powers and roots. Type `/equation` on an empty line for a blank editor. Use `/equation block` to convert a whole paragraph into rows aligned on `=`. In a Markdown table the slash command inserts inline math instead. The suggestion starts at `/eq`; click its ↗ control to open the expanded editor. If another slash menu intercepts it, use **MathPad: Convert line or selection to equation**.
+Try `(a+b)/(c+d) /equation` for grouped fractions or `x^2 + sqrt(x+1) /equation` for powers and roots. Type `/equation` on an empty line for a blank editor. Use `/equation block` to convert a whole paragraph into rows aligned on `=`. To insert math without converting the sentence, type `/equation inline` where the equation should go and choose it from the suggestion menu. The visual editor inserts `$...# MathPad for Obsidian
+
+**Write equations the way you think them, then edit them visually.** MathPad turns plain text or handwriting into editable LaTeX, autocompletes symbols and probability formulas right inside an equation, and keeps your work in your Markdown notes. Free, open source, and offline.
+
+## Start here: type an equation in a note
+
+1. Open an Obsidian note in **Live Preview**.
+2. On its own line, type `change in y / change in x /equation`. Choose the `/equation` suggestion and press **Enter**.
+3. MathPad reads `change in` as **Δ** and `/` as a fraction. Click the result to edit it in place.
+
+![MathPad demo showing the /equation menu beside the editable fraction Δy over Δx](docs/images/equation-delta-demo.webp)
+
+*Demo note: the typed line on the left becomes editable math on the right.*
+
+$$
+\frac{\Delta y}{\Delta x}
+$$
+
+```latex
+\frac{\Delta y}{\Delta x}
+```
+
+Try `(a+b)/(c+d) /equation` for grouped fractions or `x^2 + sqrt(x+1) /equation` for powers and roots. Type `/equation` on an empty line for a blank editor.  in place of the command and leaves the surrounding text alone. In a Markdown table the slash command inserts inline math instead. The suggestion starts at `/eq`; click its ↗ control to open the expanded editor. If another slash menu intercepts it, use **MathPad: Convert line or selection to equation**.
 
 **[Install with BRAT](#installation)** · **[What you can do](#what-you-can-do)** · **[Custom shorthands](#custom-shorthands)** · **[Symbols and shortcuts](#symbols-and-shortcuts)** · **[All formulas](#all-formulas)** · **[Commands and settings](#commands-and-settings)**
 

@@ -1,6 +1,7 @@
 import type { MathfieldElement } from "mathlive";
 import { App, type Editor, type EditorPosition, type KeymapEventHandler, Menu, Modal, Platform, Scope, setIcon } from "obsidian";
 import { type EquationAlign, readAlignment, withAlignment } from "./equation-align";
+import type { EquationRange } from "./equation-suggest";
 import {
 	bindCancelShortcuts,
 	cancelNotice,
@@ -33,12 +34,14 @@ export class MathPadEditorModal extends Modal {
 	private insertHotkey?: KeymapEventHandler;
 	private menuEscape?: Scope;
 	private align: EquationAlign = "center";
+	private originalCommand?: string;
 
 	constructor(
 		app: App,
 		private readonly editor: Editor,
 		private readonly hooks: EditorModalHooks,
-		private readonly inline = false
+		private readonly inline = false,
+		private readonly commandRange?: EquationRange
 	) {
 		super(app);
 	}
@@ -97,7 +100,10 @@ export class MathPadEditorModal extends Modal {
 		const keyboardHost = createDiv({ cls: "mathpad-virt-keyboard" });
 		root?.append(keyboardHost);
 
-		const target = this.resolveSelectionTarget();
+		const target = this.commandRange ? { ...this.commandRange, text: "" } : this.resolveSelectionTarget();
+		if (this.commandRange) {
+			this.originalCommand = this.editor.getRange(target.from, target.to);
+		}
 		this.replaceFrom = target.from;
 		this.replaceTo = target.to;
 
@@ -311,6 +317,9 @@ export class MathPadEditorModal extends Modal {
 			this.insertHotkey = undefined;
 		}
 		if (this.renderedResult === undefined || !this.replaceFrom || !this.replaceTo) {
+			return;
+		}
+		if (this.commandRange && (!this.renderedResult || this.editor.getRange(this.replaceFrom, this.replaceTo) !== this.originalCommand)) {
 			return;
 		}
 		this.editor.replaceRange(this.renderedResult, this.replaceFrom, this.replaceTo);
