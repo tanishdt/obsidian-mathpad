@@ -5,8 +5,9 @@ import { toMathJaxLatex } from "../src/mathjax-compat";
 import { isDirectStatisticsQuery, statisticsMatches, STATISTICS_COMMANDS, STATISTICS_FORMULAS } from "../src/statistics-formulas";
 
 test("statistics names and aliases share the same entries as the formula library", () => {
-	assert.equal(STATISTICS_COMMANDS.size, STATISTICS_FORMULAS.reduce((total, entry) => total + entry.aliases.length + 1, 0));
+	assert.equal(STATISTICS_COMMANDS.size, STATISTICS_FORMULAS.filter(({ id }) => id !== "squareroot").reduce((total, entry) => total + entry.aliases.length + 1, 0));
 	for (const entry of STATISTICS_FORMULAS) {
+		if (entry.id === "squareroot") continue;
 		assert.match(entry.command, /^[a-z]+$/);
 		assert.equal(STATISTICS_COMMANDS.get(entry.command), entry.latex);
 		assert.equal(toMathJaxLatex("\\" + entry.command), entry.latex);
@@ -23,14 +24,14 @@ test("in-equation statistics search accepts spaces and hyphens and ranks exact m
 	assert.deepEqual(statisticsMatches("standard deviation").slice(0, 2).map(({ id }) => id), ["populationstdev", "std-dev"]);
 	assert.equal(statisticsMatches("semi-variance")[0]?.id, "semivariance");
 	assert.equal(statisticsMatches("covariance")[0]?.command, "covariance");
-	for (const standard of ["alpha", "frac", "sqrt"]) {
+	for (const standard of ["alpha", "frac"]) {
 		assert.equal(statisticsMatches(standard).length, 0, standard);
 	}
 });
 
 test("both statistics search surfaces prioritize variants and retain exact matches", () => {
-	assert.equal(STATISTICS_FORMULAS.length, 189);
-	assert.equal(new Set(STATISTICS_FORMULAS.map(({ id }) => id)).size, 189);
+	assert.equal(STATISTICS_FORMULAS.filter(({ topic }) => topic === "Probability & Statistics").length, 189);
+	assert.equal(new Set(STATISTICS_FORMULAS.map(({ id }) => id)).size, 190);
 	for (const lookup of [statisticsMatches, searchOfflineFormulas]) {
 		for (const query of ["standard deviation", "std dev", "stdev"]) {
 			const [population, sample] = lookup(query);
@@ -81,4 +82,13 @@ test("not equal is searchable as a symbol, name and LaTeX command", () => {
 	}
 	assert.equal(toMathJaxLatex(String.raw`x\notequal y`), String.raw`x\neq y`);
 	assert.equal(toMathJaxLatex(String.raw`x\ne y`), String.raw`x\neq y`);
+});
+
+
+test("square root is searchable without rewriting native LaTeX radicals", () => {
+	for (const spelling of ["√", "square root", "under root", "root", "radical", String.raw`\sqrt`]) {
+		assert.equal(statisticsMatches(spelling)[0]?.id, "squareroot");
+		assert.equal(searchOfflineFormulas(spelling)[0]?.latex, String.raw`\sqrt{x}`);
+	}
+	assert.equal(toMathJaxLatex(String.raw`\sqrt{25}+\sqrt[3]{8}`), String.raw`\sqrt{25}+\sqrt[3]{8}`);
 });

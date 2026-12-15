@@ -201,14 +201,21 @@ export const STATISTICS_FORMULAS: readonly StatsFormula[] = [
 	entry("sortinoratio", "Sortino ratio (all-observations downside deviation)", raw`\operatorname{Sortino}=\frac{\bar R_p-B}{\sqrt{\frac{1}{n}\sum_i\min(0,R_{p,i}-B)^2}}`, "B is the minimum acceptable return per observation period.", ["sortino"]),
 	entry("trackingerror", "Tracking error (sample SD of active return)", raw`TE=\sqrt{\frac{1}{n-1}\sum_{i=1}^n(a_i-\bar a)^2},\quad a_i=R_{p,i}-R_{b,i}`, "Use comparable portfolio and benchmark return periods."),
 	entry("informationratio", "Information ratio", raw`IR=\frac{\bar R_p-\bar R_b}{TE}`, "Mean active return divided by tracking error, using the same interval."),
+	{ ...entry("squareroot", "√ (square root)", raw`\sqrt{x}`, "Insert a radical and type the expression under the bar.", ["sqrt", "root", "radical", "underroot"]), topic: "Symbols" },
 ];
 
 export const STATISTICS_COMMANDS: ReadonlyMap<string, string> = new Map(
-	STATISTICS_FORMULAS.flatMap(({ command, aliases, latex }) => [command, ...aliases].map((key) => [key, latex] as const)),
+	STATISTICS_FORMULAS.filter(({ id }) => id !== "squareroot").flatMap(({ command, aliases, latex }) => [command, ...aliases].map((key) => [key, latex] as const)),
 );
 
 /** Generic terms show the meaningful variants before less direct text matches. */
 const formulaGroups: Readonly<Record<string, readonly string[]>> = {
+	squareroot: ["squareroot"],
+	sqrt: ["squareroot"],
+	root: ["squareroot"],
+	radical: ["squareroot"],
+	underroot: ["squareroot"],
+
 	probability: ["equallylikely", "conditionalprobability", "multiplicationrule", "additionrule", "complementrule", "totalprobability", "bayesrule", "empiricalprobability", "marginalprobability", "independentprobability"],
 	odds: ["oddsfromprobability", "probabilityfromodds", "bayesodds"],
 	atleastone: ["independentatleastone", "binomialatleastone"],
@@ -239,6 +246,7 @@ function lookupKey(query: string): string {
 	const literal = query.trim().replace(/^\\/, "");
 	if (literal === "Xbar" || literal === "X̄") return "capitalxbar";
 	if (literal === "Ybar" || literal === "Ȳ" || literal === "Ȳ") return "capitalybar";
+	if (literal === "√") return "squareroot";
 	if (literal === "≠" || literal === "!=") return "notequal";
 	if (literal === "x̄") return "xbar";
 	if (literal === "ȳ" || literal === "ȳ") return "ybar";

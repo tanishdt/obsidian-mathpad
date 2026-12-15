@@ -30,11 +30,14 @@ export function attachStatisticsCommands(field: MathfieldElement): WeakSet<Keybo
 	};
 	const query = () => field.isConnected && field.mode === "latex"
 		? /\\([a-z]*)$/i.exec(field.getValue(0, field.position))?.[1] : undefined;
-	const choose = (latex: string) => {
+	const choose = (latex: string, id?: string) => {
 		if (!field.isConnected || field.mode !== "latex") return;
 		// Discard only the command buffer; MathLive restores the insertion point.
 		field.executeCommand(["complete", "reject"]);
-		field.insert(latex, { format: "latex", insertionMode: "replaceSelection", selectionMode: "after" });
+		const radical = id === "squareroot";
+		field.insert(radical ? String.raw`\sqrt{#?}` : latex, {
+			format: "latex", insertionMode: "replaceSelection", selectionMode: radical ? "placeholder" : "after",
+		});
 		field.focus();
 	};
 	const position = () => {
@@ -120,7 +123,7 @@ export function attachStatisticsCommands(field: MathfieldElement): WeakSet<Keybo
 			}
 			const preview = button.createSpan({ cls: "mathpad-statistics-preview", text: formula.latex });
 			previews.push({ el: preview, latex: formula.latex });
-			button.addEventListener("click", () => choose(formula.latex));
+			button.addEventListener("click", () => choose(formula.latex, formula.id));
 		}
 		mathJax ??= loadMathJax();
 		void mathJax.then(async () => {
@@ -176,7 +179,7 @@ export function attachStatisticsCommands(field: MathfieldElement): WeakSet<Keybo
 			event.preventDefault();
 			event.stopImmediatePropagation();
 			if (key === "ArrowDown" || key === "ArrowUp") select(index + (key === "ArrowDown" ? 1 : -1));
-			if (key === "Enter" && choices[index]) choose(choices[index].latex);
+			if (key === "Enter" && choices[index]) choose(choices[index].latex, choices[index].id);
 			if (key === "Escape") field.executeCommand(["complete", "reject"]);
 		}
 	}, { capture: true });

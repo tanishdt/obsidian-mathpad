@@ -4,9 +4,9 @@
 
 ## Latest release
 
-[1.3.10](https://github.com/tanishdt/obsidian-mathpad/releases/tag/1.3.10)
+[1.3.11](https://github.com/tanishdt/obsidian-mathpad/releases/tag/1.3.11)
 
-New equation fields get focus in Canvas even when the card editor restores its caret. Use `\xbar`, `\Xbar`, `\ybar`, and `\Ybar` for the four letter bars, or `\neq` for ≠. This release also includes the inline slash command, Canvas expansion, equation deletion, and the Reading View infinity fix. See [how to insert equations](#start-here-type-an-equation-in-a-note) or browse [all formulas](#all-formulas).
+For a square root, type `\sqrt` or `\root` in a visual equation and press Enter, then type under the radical. In **MathPad: Find a formula**, search `√`, `square root`, or `under root`. New equation fields get focus in Canvas even when the card editor restores its caret. Use `\xbar`, `\Xbar`, `\ybar`, and `\Ybar` for the four letter bars, or `\neq` for ≠. This release also includes the inline slash command, Canvas expansion, equation deletion, and the Reading View infinity fix. See [how to insert equations](#start-here-type-an-equation-in-a-note) or browse [all formulas](#all-formulas).
 
 ## Start here: type an equation in a note
 
