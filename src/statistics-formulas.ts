@@ -9,8 +9,11 @@ function entry(command: string, name: string, latex: string, description: string
 
 export const STATISTICS_FORMULAS: readonly StatsFormula[] = [
 	entry("mean", "Arithmetic mean", raw`\bar x=\frac{1}{n}\sum_{i=1}^{n}x_i`, "Sum of observations divided by the number of observations.", ["arithmeticmean", "average"]),
-	entry("xbar", "X bar", raw`\bar{x}`, "Sample mean symbol for x.", ["barx"]),
-	entry("ybar", "Y bar", raw`\bar{y}`, "Sample mean symbol for y.", ["bary"]),
+	entry("xbar", "x̄ (lowercase x-bar)", raw`\bar{x}`, "Sample mean symbol for lowercase x.", ["barx", "lowercasexbar"]),
+	entry("capitalxbar", "X̄ (uppercase X-bar)", raw`\bar{X}`, "Capital X with a bar.", ["Xbar", "uppercasexbar"]),
+	entry("ybar", "ȳ (lowercase y-bar)", raw`\bar{y}`, "Sample mean symbol for lowercase y.", ["bary", "lowercaseybar"]),
+	entry("capitalybar", "Ȳ (uppercase Y-bar)", raw`\bar{Y}`, "Capital Y with a bar.", ["Ybar", "uppercaseybar"]),
+	entry("notequal", "≠ (not equal to)", raw`\neq`, "A relation showing two values are not equal.", ["neq", "ne", "notequalto", "unequal"]),
 	entry("weightedmean", "Weighted mean", raw`\bar x_w=\frac{\sum_{i=1}^n w_i x_i}{\sum_{i=1}^n w_i}`, "The weights need not sum to one. Their sum must be nonzero."),
 	entry("geometricmean", "Geometric mean", raw`G=\left(\prod_{i=1}^n x_i\right)^{1/n}`, "For positive observations. For returns, use 1 + each return, then subtract 1 from their geometric mean.", ["geomean"]),
 	entry("harmonicmean", "Harmonic mean", raw`H=\frac{n}{\sum_{i=1}^n 1/x_i}`, "For positive observations, often used to average comparable rates.", ["harmean"]),
@@ -232,8 +235,17 @@ const formulaGroups: Readonly<Record<string, readonly string[]>> = {
 	semivariance: ["semivariance", "targetsemivariance", "uppersemivariance"],
 };
 const normalize = (value: string): string => value.toLowerCase().replace(/[^a-z0-9]/g, "");
+function lookupKey(query: string): string {
+	const literal = query.trim().replace(/^\\/, "");
+	if (literal === "Xbar" || literal === "X̄") return "capitalxbar";
+	if (literal === "Ybar" || literal === "Ȳ" || literal === "Ȳ") return "capitalybar";
+	if (literal === "≠" || literal === "!=") return "notequal";
+	if (literal === "x̄") return "xbar";
+	if (literal === "ȳ" || literal === "ȳ") return "ybar";
+	return normalize(literal);
+}
 export function isDirectStatisticsQuery(query: string): boolean {
-	const key = normalize(query);
+	const key = lookupKey(query);
 	return Boolean(Object.prototype.hasOwnProperty.call(formulaGroups, key)) || STATISTICS_COMMANDS.has(key);
 }
 
@@ -244,7 +256,7 @@ const searchable = STATISTICS_FORMULAS.map((formula) => ({
 
 /** Natural-language search shared by the visual equation and the offline library. */
 export function statisticsMatches(query: string): StatsFormula[] {
-	const normalized = normalize(query);
+	const normalized = lookupKey(query);
 	if (!normalized) return [...STATISTICS_FORMULAS];
 	const group = Object.prototype.hasOwnProperty.call(formulaGroups, normalized) ? formulaGroups[normalized] : [];
 	const results = searchable.map(({ formula, names }) => {

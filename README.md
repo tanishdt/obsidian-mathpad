@@ -4,9 +4,9 @@
 
 ## Latest release
 
-[1.3.9](https://github.com/tanishdt/obsidian-mathpad/releases/tag/1.3.9)
+[1.3.10](https://github.com/tanishdt/obsidian-mathpad/releases/tag/1.3.10)
 
-New equation fields get focus in Canvas even when the card editor restores its caret. Type `\xbar` and `\ybar` inside a field for standalone mean symbols. This release also includes the inline slash command, Canvas expansion, equation deletion, and the Reading View infinity fix. See [how to insert equations](#start-here-type-an-equation-in-a-note) or browse [all formulas](#all-formulas).
+New equation fields get focus in Canvas even when the card editor restores its caret. Use `\xbar`, `\Xbar`, `\ybar`, and `\Ybar` for the four letter bars, or `\neq` for ≠. This release also includes the inline slash command, Canvas expansion, equation deletion, and the Reading View infinity fix. See [how to insert equations](#start-here-type-an-equation-in-a-note) or browse [all formulas](#all-formulas).
 
 ## Start here: type an equation in a note
 
@@ -228,7 +228,7 @@ These are the built-in drawing targets, grouped by kind. The parser combines the
 MathPad offers two ways to insert a formula:
 
 - **Inside a visual equation:** type `\` then a statistics or probability name. `\standard deviation` shows population (divide by N) first and then sample (divide by n−1). `\correlation` shows sample and population Pearson first. Try `\probability`, `\conditional probability`, `\at least one`, `\binomial`, `\odds`, `\Bayes` or `\expected payoff`. Spaces and hyphens work in formula names.
-- **In the offline library:** use **MathPad: Find a formula** for all **283** formulas, including the **186 probability and statistics templates** below and **97** additional formulas from algebra through machine learning. This is also where you can read the assumptions associated with each formula.
+- **In the offline library:** use **MathPad: Find a formula** for all **286** formulas, including the **189 probability and statistics templates and symbols** below and **97** additional formulas from algebra through machine learning. This is also where you can read the assumptions associated with each formula.
 
 Open a group below to see every formula and its copyable LaTeX. In the statistics tables, the second column contains the exact command and aliases. More natural names and prefixes also work.
 
@@ -241,8 +241,11 @@ Open a group below to see every formula and its copyable LaTeX. In the statistic
 
 | Formula | Type in equation | LaTeX |
 | --- | --- | --- |
-| X bar | <code>\xbar</code>, <code>\barx</code> | <code>\bar{x}</code> |
-| Y bar | <code>\ybar</code>, <code>\bary</code> | <code>\bar{y}</code> |
+| x̄ (lowercase x) | <code>\xbar</code>, <code>\barx</code> | <code>\bar{x}</code> |
+| X̄ (uppercase X) | <code>\Xbar</code>, <code>\capitalxbar</code> | <code>\bar{X}</code> |
+| ȳ (lowercase y) | <code>\ybar</code>, <code>\bary</code> | <code>\bar{y}</code> |
+| Ȳ (uppercase Y) | <code>\Ybar</code>, <code>\capitalybar</code> | <code>\bar{Y}</code> |
+| ≠ (not equal to) | <code>\neq</code>, <code>\ne</code>, <code>\notequal</code> | <code>\neq</code> |
 | Arithmetic mean | <code>\mean</code>, <code>\arithmeticmean</code>, <code>\average</code> | <code>\bar x=\frac{1}{n}\sum_{i=1}^{n}x_i</code> |
 | Weighted mean | <code>\weightedmean</code> | <code>\bar x_w=\frac{\sum_{i=1}^n w_i x_i}{\sum_{i=1}^n w_i}</code> |
 | Geometric mean | <code>\geometricmean</code>, <code>\geomean</code> | <code>G=\left(\prod_{i=1}^n x_i\right)^{1/n}</code> |

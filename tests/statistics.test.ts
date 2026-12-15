@@ -29,8 +29,8 @@ test("in-equation statistics search accepts spaces and hyphens and ranks exact m
 });
 
 test("both statistics search surfaces prioritize variants and retain exact matches", () => {
-	assert.equal(STATISTICS_FORMULAS.length, 186);
-	assert.equal(new Set(STATISTICS_FORMULAS.map(({ id }) => id)).size, 186);
+	assert.equal(STATISTICS_FORMULAS.length, 189);
+	assert.equal(new Set(STATISTICS_FORMULAS.map(({ id }) => id)).size, 189);
 	for (const lookup of [statisticsMatches, searchOfflineFormulas]) {
 		for (const query of ["standard deviation", "std dev", "stdev"]) {
 			const [population, sample] = lookup(query);
@@ -64,11 +64,21 @@ test("probability operations are ranked for the equation autocomplete and librar
 	assert.equal(isDirectStatisticsQuery("cup"), false);
 });
 
-test("xbar and ybar insert standalone MathJax accents", () => {
-	for (const name of ["x", "y"]) {
+test("letter bars preserve their case from autocomplete to Reading View", () => {
+	for (const name of ["x", "X", "y", "Y"]) {
 		const command = name + "bar";
 		const latex = `\\bar{${name}}`;
 		assert.equal(statisticsMatches(command)[0]?.latex, latex);
+		assert.equal(searchOfflineFormulas("\\" + command)[0]?.latex, latex);
 		assert.equal(toMathJaxLatex("\\" + command), latex);
 	}
+});
+
+test("not equal is searchable as a symbol, name and LaTeX command", () => {
+	for (const spelling of ["neq", "ne", "notequal", "not equal to", "≠", "!="]) {
+		assert.equal(statisticsMatches(spelling)[0]?.latex, String.raw`\neq`);
+		assert.equal(searchOfflineFormulas(spelling)[0]?.latex, String.raw`\neq`);
+	}
+	assert.equal(toMathJaxLatex(String.raw`x\notequal y`), String.raw`x\neq y`);
+	assert.equal(toMathJaxLatex(String.raw`x\ne y`), String.raw`x\neq y`);
 });

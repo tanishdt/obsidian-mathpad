@@ -21,7 +21,7 @@ export function searchOfflineFormulas(query: string, limit = 15): FormulaEntry[]
 	if (!clean) {
 		return FORMULAS.slice(0, limit);
 	}
-	const statsRank = new Map((isDirectStatisticsQuery(clean) ? statisticsMatches(clean) : []).map(({ id }, index) => [id, index]));
+	const statsRank = new Map((isDirectStatisticsQuery(query) ? statisticsMatches(query) : []).map(({ id }, index) => [id, index]));
 	const terms = clean.split(/\s+/).filter(Boolean);
 	const scored: { entry: FormulaEntry; score: number }[] = [];
 
