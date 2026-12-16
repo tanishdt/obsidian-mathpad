@@ -7,6 +7,10 @@ function entry(command: string, name: string, latex: string, description: string
 	return { id, command, name, topic: "Probability & Statistics", latex, description, aliases, keywords: [command, ...aliases].join(" ") };
 }
 
+function symbol(command: string, name: string, latex: string, description: string, aliases: string[] = []): StatsFormula {
+	return { ...entry(command, name, latex, description, aliases), topic: "Symbols" };
+}
+
 export const STATISTICS_FORMULAS: readonly StatsFormula[] = [
 	entry("mean", "Arithmetic mean", raw`\bar x=\frac{1}{n}\sum_{i=1}^{n}x_i`, "Sum of observations divided by the number of observations.", ["arithmeticmean", "average"]),
 	entry("xbar", "x̄ (lowercase x-bar)", raw`\bar{x}`, "Sample mean symbol for lowercase x.", ["barx", "lowercasexbar"]),
@@ -104,10 +108,17 @@ export const STATISTICS_FORMULAS: readonly StatsFormula[] = [
 	entry("binomialcdf", "Binomial cumulative probability (at most k)", raw`P(X\le k)=\sum_{i=0}^{k}\binom{n}{i}p^i(1-p)^{n-i}`, "For a binomial variable X and integer 0 ≤ k ≤ n.", ["binomialatmost", "cumulativebinomial"]),
 	entry("binomialatleast", "Binomial probability (at least k)", raw`P(X\ge k)=1-\sum_{i=0}^{k-1}\binom{n}{i}p^i(1-p)^{n-i}`, "For a binomial variable X and integer 1 ≤ k ≤ n; subtract P(X ≤ k−1), not P(X ≤ k).", ["binomialtail"]),
 	entry("binomialatleastone", "Binomial probability (at least one success)", raw`P(X\ge1)=1-(1-p)^n`, "For n independent trials with constant success probability p.", ["atleastonesuccess"]),
-	entry("countingrule", "Fundamental counting principle", raw`N=n_1n_2\cdots n_k`, "Multiply the number of choices at each step when every preceding sequence admits that step’s stated count.", ["countingprinciple", "multiplicationcountingrule"]),
-	entry("permutations", "Permutations without replacement", raw`{}_nP_r=\frac{n!}{(n-r)!}`, "Counts ordered selections of r from n distinct objects.", ["npr"]),
-	entry("combinations", "Combinations without replacement", raw`{}_nC_r=\binom{n}{r}=\frac{n!}{r!(n-r)!}`, "Counts unordered selections of r from n distinct objects.", ["ncr"]),
-	entry("combinationswithrepetition", "Combinations with repetition", raw`\binom{n+r-1}{r}`, "Counts unordered selections of r items from n types when repetition is allowed.", ["starsandbars"]),
+	entry("factorial", "Factorial", raw`n!=n(n-1)\cdots 1,\quad 0!=1`, "Multiply the positive integers up to n; 0! equals one.", ["factorialformula"]),
+	entry("countingaddition", "Addition principle of counting", raw`N=n_1+n_2+\cdots+n_k`, "Add counts for mutually exclusive cases.", ["countingsumrule", "additionprincipleofcounting"]),
+	entry("permutationswithrepetition", "Permutations with repetition", raw`N=n^r`, "For r ordered positions with n choices each, when a choice can be reused.", ["permutationwithrepetition", "orderedwithreplacement", "permutationswithreplacement"]),
+	entry("permutationswithidenticalitems", "Permutations with identical items", raw`N=\frac{n!}{n_1!\cdots n_k!},\quad \sum_{i=1}^k n_i=n`, "Arrange n items with fixed counts for indistinguishable items of each type.", ["permutationsofmultiset", "multisetpermutations", "permutationswithduplicates"]),
+	entry("circularpermutations", "Circular permutations (rotations identical)", raw`N=(n-1)!`, "Arrange n distinct items around a circle; rotations are the same, reflections are different.", ["circularpermutation", "circulararrangements"]),
+	entry("permutationcombinationrelationship", "Relationship between permutations and combinations", raw`{}_nP_r=r!\,{}_nC_r`, "Each unordered selection of r distinct items gives r! orderings.", ["nprncr", "permutationandcombination"]),
+	entry("combinationcomplementidentity", "Combination symmetry", raw`\binom{n}{r}=\binom{n}{n-r}`, "Selecting r items is equivalent to choosing the n−r items left out.", ["combinationsymmetry", "binomialsymmetry"]),
+	entry("countingrule", "Fundamental counting principle", raw`N=n_1n_2\cdots n_k`, "Multiply the number of choices at each step when every preceding sequence admits that step’s stated count.", ["countingprinciple", "multiplicationcountingrule", "fundamentalcountingprinciple"]),
+	entry("permutations", "Permutations without replacement", raw`{}_nP_r=\frac{n!}{(n-r)!}`, "Counts ordered selections of r from n distinct objects.", ["npr", "permutationwithoutreplacement", "permutationswithoutrepetition"]),
+	entry("combinations", "Combinations without replacement", raw`{}_nC_r=\binom{n}{r}=\frac{n!}{r!(n-r)!}`, "Counts unordered selections of r from n distinct objects.", ["ncr", "combinationwithoutreplacement", "combinationswithoutrepetition"]),
+	entry("combinationswithrepetition", "Combinations with repetition", raw`\binom{n+r-1}{r}`, "Counts unordered selections of r items from n types when repetition is allowed.", ["starsandbars", "combinationwithrepetition", "combinationswithreplacement"]),
 	entry("multinomialcoefficient", "Multinomial coefficient", raw`\binom{n}{n_1,\ldots,n_k}=\frac{n!}{\prod_{j=1}^k n_j!},\quad \sum_j n_j=n`, "Counts assignments to labelled groups of fixed sizes."),
 	entry("additionrule", "Probability addition rule (union)", raw`P(A\cup B)=P(A)+P(B)-P(A\cap B)`, "Subtract the overlap to avoid counting it twice.", ["unionprobability", "inclusionexclusion"]),
 	entry("complementrule", "Probability complement rule", raw`P(A^{\mathrm{c}})=1-P(A)`, "Useful for at-least-one probabilities.", ["complementprobability"]),
@@ -201,6 +212,18 @@ export const STATISTICS_FORMULAS: readonly StatsFormula[] = [
 	entry("sortinoratio", "Sortino ratio (all-observations downside deviation)", raw`\operatorname{Sortino}=\frac{\bar R_p-B}{\sqrt{\frac{1}{n}\sum_i\min(0,R_{p,i}-B)^2}}`, "B is the minimum acceptable return per observation period.", ["sortino"]),
 	entry("trackingerror", "Tracking error (sample SD of active return)", raw`TE=\sqrt{\frac{1}{n-1}\sum_{i=1}^n(a_i-\bar a)^2},\quad a_i=R_{p,i}-R_{b,i}`, "Use comparable portfolio and benchmark return periods."),
 	entry("informationratio", "Information ratio", raw`IR=\frac{\bar R_p-\bar R_b}{TE}`, "Mean active return divided by tracking error, using the same interval."),
+	symbol("factorialsymbol", "! (factorial symbol)", raw`!`, "Place after a nonnegative integer, as in 5!.", ["factorialsign"]),
+	symbol("union", "∪ (union / OR)", raw`\cup`, "A ∪ B means A or B or both.", ["unionsymbol", "setunion"]),
+	symbol("intersection", "∩ (intersection / AND)", raw`\cap`, "A ∩ B means both A and B occur.", ["intersectionsymbol", "setintersection"]),
+	symbol("complement", "Aᶜ (event complement / NOT)", raw`A^{\mathrm{c}}`, "Aᶜ contains outcomes where A does not occur.", ["complementsymbol", "eventcomplement"]),
+	symbol("given", "| (given / conditioning bar)", raw`\mid`, "A conditioning bar, as in P(A given B).", ["conditioningbar", "givensymbol", "conditionalbar"]),
+	symbol("samplespace", "Ω (sample space)", raw`\Omega`, "The set of all possible outcomes.", ["samplespacesymbol"]),
+	symbol("emptyset", "∅ (empty set)", raw`\varnothing`, "The set with no outcomes.", ["emptysetsymbol", "nullset"]),
+	symbol("probabilitynotation", "P(A) (probability notation)", raw`P(A)`, "Probability that event A occurs.", ["probabilitysymbol", "eventprobabilitynotation"]),
+	symbol("conditionalnotation", "P(A | B) (conditional probability notation)", raw`P(A\mid B)`, "Probability of A given that B occurs.", ["conditionalprobabilitysymbol", "conditionalprobabilitynotation"]),
+	symbol("permutationnotation", "nPr (permutation notation)", raw`{}_nP_r`, "Ordered selection of r distinct items from n.", ["permutationsymbol", "nprsymbol", "nprnotation"]),
+	symbol("combinationnotation", "nCr (combination notation)", raw`{}_nC_r`, "Unordered selection of r distinct items from n.", ["combinationsymbol", "ncrsymbol", "ncrnotation"]),
+	symbol("binomialcoefficient", "n choose r (binomial coefficient)", raw`\binom{n}{r}`, "Stacked notation equivalent to nCr.", ["nchooser", "binomialcoefficientsymbol"]),
 	{ ...entry("squareroot", "√ (square root)", raw`\sqrt{x}`, "Insert a radical and type the expression under the bar.", ["sqrt", "root", "radical", "underroot"]), topic: "Symbols" },
 ];
 
@@ -216,6 +239,11 @@ const formulaGroups: Readonly<Record<string, readonly string[]>> = {
 	radical: ["squareroot"],
 	underroot: ["squareroot"],
 
+	permutation: ["permutations", "permutationswithrepetition", "permutationswithidenticalitems", "circularpermutations", "permutationnotation", "permutationcombinationrelationship"],
+	combination: ["combinations", "combinationswithrepetition", "binomialcoefficient", "combinationnotation", "combinationcomplementidentity", "permutationcombinationrelationship"],
+	combinatorics: ["countingrule", "countingaddition", "factorial", "permutations", "permutationswithrepetition", "combinations", "combinationswithrepetition"],
+	permutations: ["permutations", "permutationswithrepetition", "permutationswithidenticalitems", "circularpermutations", "permutationnotation", "permutationcombinationrelationship"],
+	combinations: ["combinations", "combinationswithrepetition", "binomialcoefficient", "combinationnotation", "combinationcomplementidentity", "permutationcombinationrelationship"],
 	probability: ["equallylikely", "conditionalprobability", "multiplicationrule", "additionrule", "complementrule", "totalprobability", "bayesrule", "empiricalprobability", "marginalprobability", "independentprobability"],
 	odds: ["oddsfromprobability", "probabilityfromodds", "bayesodds"],
 	atleastone: ["independentatleastone", "binomialatleastone"],
@@ -246,6 +274,17 @@ function lookupKey(query: string): string {
 	const literal = query.trim().replace(/^\\/, "");
 	if (literal === "Xbar" || literal === "X̄") return "capitalxbar";
 	if (literal === "Ybar" || literal === "Ȳ" || literal === "Ȳ") return "capitalybar";
+	if (literal === "!") return "factorialsymbol";
+	if (literal === "n!") return "factorial";
+	if (literal === "∪") return "union";
+	if (literal === "∩") return "intersection";
+	if (literal === "Aᶜ") return "complement";
+	if (literal === "|") return "given";
+	if (literal === "∣") return "given";
+	if (literal === "Ω") return "samplespace";
+	if (literal === "∅") return "emptyset";
+	if (/^P\s*\(\s*A\s*\)$/i.test(literal)) return "probabilitynotation";
+	if (/^P\s*\(\s*A\s*[|∣]\s*B\s*\)$/i.test(literal)) return "conditionalnotation";
 	if (literal === "√") return "squareroot";
 	if (literal === "≠" || literal === "!=") return "notequal";
 	if (literal === "x̄") return "xbar";

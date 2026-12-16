@@ -30,8 +30,8 @@ test("in-equation statistics search accepts spaces and hyphens and ranks exact m
 });
 
 test("both statistics search surfaces prioritize variants and retain exact matches", () => {
-	assert.equal(STATISTICS_FORMULAS.filter(({ topic }) => topic === "Probability & Statistics").length, 189);
-	assert.equal(new Set(STATISTICS_FORMULAS.map(({ id }) => id)).size, 190);
+	assert.equal(STATISTICS_FORMULAS.filter(({ topic }) => topic === "Probability & Statistics").length, 196);
+	assert.equal(new Set(STATISTICS_FORMULAS.map(({ id }) => id)).size, 209);
 	for (const lookup of [statisticsMatches, searchOfflineFormulas]) {
 		for (const query of ["standard deviation", "std dev", "stdev"]) {
 			const [population, sample] = lookup(query);
@@ -91,4 +91,39 @@ test("square root is searchable without rewriting native LaTeX radicals", () => 
 		assert.equal(searchOfflineFormulas(spelling)[0]?.latex, String.raw`\sqrt{x}`);
 	}
 	assert.equal(toMathJaxLatex(String.raw`\sqrt{25}+\sqrt[3]{8}`), String.raw`\sqrt{25}+\sqrt[3]{8}`);
+});
+
+test("counting and probability notations are available in both insertion surfaces", () => {
+	const expected: Record<string, string> = {
+		"nPr": "permutations",
+		"nCr": "combinations",
+		"n!": "factorial",
+		"!": "factorialsymbol",
+		"permutations with repetition": "permutationswithrepetition",
+		"permutation without replacement": "permutations",
+		"combinations with repetition": "combinationswithrepetition",
+		"combinations without replacement": "combinations",
+		"permutations of multiset": "permutationswithidenticalitems",
+		"circular permutation": "circularpermutations",
+		"fundamental counting principle": "countingrule",
+		"n choose r": "binomialcoefficient",
+		"∪": "union",
+		"∩": "intersection",
+		"Aᶜ": "complement",
+		"|": "given",
+		"Ω": "samplespace",
+		"∅": "emptyset",
+		"P(A)": "probabilitynotation",
+		"P(A | B)": "conditionalnotation",
+	};
+	for (const lookup of [statisticsMatches, searchOfflineFormulas]) {
+		for (const [query, id] of Object.entries(expected)) {
+			assert.equal(lookup(query)[0]?.id, id, query);
+		}
+		assert.deepEqual(lookup("permutations").slice(0, 2).map(({ id }) => id), ["permutations", "permutationswithrepetition"]);
+		assert.deepEqual(lookup("combinations").slice(0, 2).map(({ id }) => id), ["combinations", "combinationswithrepetition"]);
+	}
+	assert.equal(toMathJaxLatex("\\nprsymbol+\\ncrsymbol"), "{}_nP_r+{}_nC_r");
+	const nativeLatex = "P(A\\mid B)+P(A\\cup B)+P(A\\cap B)";
+	assert.equal(toMathJaxLatex(nativeLatex), nativeLatex);
 });

@@ -4,7 +4,9 @@
 
 ## Latest release
 
-[1.3.12](https://github.com/tanishdt/obsidian-mathpad/releases/tag/1.3.12)
+[1.3.13](https://github.com/tanishdt/obsidian-mathpad/releases/tag/1.3.13)
+
+For factorials, permutations and combinations, open **MathPad: Find a formula** or use a backslash in a visual equation. `\factorial`, `\npr`, and `\ncr` insert the full formulas. Try `\nprsymbol` or `\ncrsymbol` for notation only. Search “permutations” or “combinations” for the with- and without-repetition cases, or type `\union`, `\intersection`, `\complement`, `\given`, or `\conditionalnotation` for probability notation.
 
 To make finished equations bigger, open **Settings → MathPad → Equation display → Rendered equation size**. Choose 75–200%. It works for inline and block math in notes and Canvas; 100% keeps the original size. No LaTeX is rewritten.
 
@@ -230,7 +232,7 @@ These are the built-in drawing targets, grouped by kind. The parser combines the
 MathPad offers two ways to insert a formula:
 
 - **Inside a visual equation:** type `\` then a statistics or probability name. `\standard deviation` shows population (divide by N) first and then sample (divide by n−1). `\correlation` shows sample and population Pearson first. Try `\probability`, `\conditional probability`, `\at least one`, `\binomial`, `\odds`, `\Bayes` or `\expected payoff`. Spaces and hyphens work in formula names.
-- **In the offline library:** use **MathPad: Find a formula** for all **286** formulas, including the **189 probability and statistics templates and symbols** below and **97** additional formulas from algebra through machine learning. This is also where you can read the assumptions associated with each formula.
+- **In the offline library:** use **MathPad: Find a formula** for all **305** formulas, including the **208 probability, statistics, and combinatorics templates and symbols** below and **97** additional formulas from algebra through machine learning. This is also where you can read the assumptions associated with each formula.
 
 Open a group below to see every formula and its copyable LaTeX. In the statistics tables, the second column contains the exact command and aliases. More natural names and prefixes also work.
 
@@ -353,6 +355,25 @@ Open a group below to see every formula and its copyable LaTeX. In the statistic
 | Binomial cumulative probability (at most k) | <code>\binomialcdf</code>, <code>\binomialatmost</code>, <code>\cumulativebinomial</code> | <code>P(X\le k)=\sum_{i=0}^{k}\binom{n}{i}p^i(1-p)^{n-i}</code> |
 | Binomial probability (at least k) | <code>\binomialatleast</code>, <code>\binomialtail</code> | <code>P(X\ge k)=1-\sum_{i=0}^{k-1}\binom{n}{i}p^i(1-p)^{n-i}</code> |
 | Binomial probability (at least one success) | <code>\binomialatleastone</code>, <code>\atleastonesuccess</code> | <code>P(X\ge1)=1-(1-p)^n</code> |
+| Factorial | <code>\factorial</code> | <code>n!=n(n-1)\cdots 1,\quad 0!=1</code> |
+| Addition principle of counting | <code>\countingaddition</code> | <code>N=n_1+n_2+\cdots+n_k</code> |
+| Permutations with repetition | <code>\permutationswithrepetition</code> | <code>N=n^r</code> |
+| Permutations with identical items | <code>\permutationswithidenticalitems</code> | <code>N=\frac{n!}{n_1!\cdots n_k!},\quad \sum_{i=1}^k n_i=n</code> |
+| Circular permutations (rotations identical) | <code>\circularpermutations</code> | <code>N=(n-1)!</code> |
+| Relationship between permutations and combinations | <code>\permutationcombinationrelationship</code> | <code>{}_nP_r=r!\,{}_nC_r</code> |
+| Combination symmetry | <code>\combinationcomplementidentity</code> | <code>\binom{n}{r}=\binom{n}{n-r}</code> |
+| ! (factorial symbol) | <code>\factorialsymbol</code> | <code>!</code> |
+| ∪ (union / OR) | <code>\union</code> | <code>\cup</code> |
+| ∩ (intersection / AND) | <code>\intersection</code> | <code>\cap</code> |
+| Aᶜ (event complement / NOT) | <code>\complement</code> | <code>A^{\mathrm{c}}</code> |
+| &#124; (given / conditioning bar) | <code>\given</code> | <code>\mid</code> |
+| Ω (sample space) | <code>\samplespace</code> | <code>\Omega</code> |
+| ∅ (empty set) | <code>\emptyset</code> | <code>\varnothing</code> |
+| P(A) (probability notation) | <code>\probabilitynotation</code> | <code>P(A)</code> |
+| P(A &#124; B) (conditional probability notation) | <code>\conditionalnotation</code> | <code>P(A\mid B)</code> |
+| nPr (permutation notation) | <code>\permutationnotation</code> | <code>{}_nP_r</code> |
+| nCr (combination notation) | <code>\combinationnotation</code> | <code>{}_nC_r</code> |
+| n choose r (binomial coefficient) | <code>\binomialcoefficient</code> | <code>\binom{n}{r}</code> |
 | Fundamental counting principle | <code>\countingrule</code>, <code>\countingprinciple</code>, <code>\multiplicationcountingrule</code> | <code>N=n_1n_2\cdots n_k</code> |
 | Permutations without replacement | <code>\permutations</code>, <code>\npr</code> | <code>{}_nP_r=\frac{n!}{(n-r)!}</code> |
 | Combinations without replacement | <code>\combinations</code>, <code>\ncr</code> | <code>{}_nC_r=\binom{n}{r}=\frac{n!}{r!(n-r)!}</code> |
