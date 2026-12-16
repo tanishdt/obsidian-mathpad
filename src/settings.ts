@@ -1,4 +1,5 @@
 export interface MathPadSettings {
+	renderedEquationSize: number;
 	enableInlineEditorMode: boolean;
 	enableInlineMathWidgets: boolean;
 	enableBlockMathWidgets: boolean;
@@ -20,6 +21,7 @@ export interface MathPadSettings {
 }
 
 export const DEFAULT_SETTINGS: MathPadSettings = {
+	renderedEquationSize: 100,
 	enableInlineEditorMode: true,
 	enableInlineMathWidgets: true,
 	enableBlockMathWidgets: true,

@@ -33,6 +33,7 @@ import {
 import { findEnclosingMath } from "./math-parsing";
 import { toMathJaxLatex } from "./mathjax-compat";
 import { DEFAULT_SETTINGS, type MathPadSettings } from "./settings";
+import { applyEquationSize, normalizeEquationSize, RENDERED_EQUATION_SIZES } from "./equation-size";
 import {
 	isCommunityPluginEnabled,
 	LATEX_SUITE_PLUGIN_ID,
@@ -267,7 +268,7 @@ export default class MathPadPlugin extends Plugin {
 		this.registerEvent(
 			this.app.workspace.on("window-open", (workspaceWindow) => {
 				registerBundledMathFonts(workspaceWindow.doc);
-				this.updateMathJaxVisibility();
+				this.updateMathJaxVisibility(workspaceWindow.doc);
 			})
 		);
 
@@ -301,6 +302,7 @@ export default class MathPadPlugin extends Plugin {
 		stopWatchingKeyboardTaps();
 		for (const doc of this.getOpenDocuments()) {
 			doc.body.removeClasses(BODY_CLASSES);
+			applyEquationSize(doc.body.style, 100);
 		}
 		this.app.workspace.updateOptions();
 	}
@@ -308,6 +310,7 @@ export default class MathPadPlugin extends Plugin {
 	async loadSettings(): Promise<void> {
 		const saved = (await this.loadData()) as Partial<MathPadSettings> | null;
 		this.settings = Object.assign({}, DEFAULT_SETTINGS, saved);
+		this.settings.renderedEquationSize = normalizeEquationSize(this.settings.renderedEquationSize);
 	}
 
 	async saveSettings(): Promise<void> {
@@ -563,7 +566,7 @@ export default class MathPadPlugin extends Plugin {
 		return Array.from(docs);
 	}
 
-	updateMathJaxVisibility(): void {
+	updateMathJaxVisibility(extraDocument?: Document): void {
 		const editorOn =
 			this.settings.enableInlineEditorMode && !this.showRawLatex && !this.settings.editOnlyAtCursor;
 		const hideInline =
@@ -571,7 +574,10 @@ export default class MathPadPlugin extends Plugin {
 		const hideBlock =
 			editorOn && (this.settings.hideRenderedBlockMath || this.settings.enableBlockMathWidgets);
 
-		for (const doc of this.getOpenDocuments()) {
+		const documents = new Set(this.getOpenDocuments());
+		if (extraDocument) documents.add(extraDocument);
+		for (const doc of documents) {
+			applyEquationSize(doc.body.style, this.settings.renderedEquationSize);
 			doc.body.toggleClass("mathpad-hide-mathjax-inline", hideInline);
 			doc.body.toggleClass("mathpad-hide-mathjax-block", hideBlock);
 			doc.body.toggleClass("mathpad-hide-rendered-inline", hideInline);
@@ -721,6 +727,26 @@ export class MathPadSettingTab extends PluginSettingTab {
 										await this.plugin.saveSettings();
 									})
 							);
+						},
+					},
+				],
+			},
+			{
+				heading: "Equation display",
+				rows: [
+					{
+						name: "Rendered equation size",
+						desc: "Adjust finished math in notes and canvas without changing the equation. 100% uses the original size.",
+						addControl: (setting) => {
+							setting.addDropdown((dropdown) => {
+								for (const size of RENDERED_EQUATION_SIZES) {
+									dropdown.addOption(String(size), size === 100 ? "100% (default)" : size + "%");
+								}
+								dropdown.setValue(String(this.plugin.settings.renderedEquationSize)).onChange(async (value) => {
+									this.plugin.settings.renderedEquationSize = normalizeEquationSize(Number(value));
+									await this.plugin.saveSettings();
+								});
+							});
 						},
 					},
 				],
