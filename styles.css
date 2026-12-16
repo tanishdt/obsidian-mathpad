@@ -910,7 +910,15 @@ body:has(.mathpad-statistics-suggestions) #mathlive-suggestion-popover {
 }
 
 /* Scale the typeset math without overriding MathJax's own font metrics. */
-:is(.markdown-rendered, .markdown-preview-view, .markdown-source-view.mod-cm6, .canvas-node) mjx-container,
-:is(.markdown-source-view.mod-cm6, .canvas-node) .mathpad-cm-wrapper .mathpad-field {
+:is(.markdown-rendered, .markdown-preview-view, .markdown-source-view.mod-cm6, .canvas-node) mjx-container {
 	zoom: var(--mathpad-rendered-equation-zoom, 1);
+}
+
+/* Scale one editable inline formula; native Reading View uses its TeX size declaration. */
+.mathpad-modal-root .mathpad-field {
+	zoom: var(--mathpad-inline-scale, 1);
+}
+
+.mathpad-cm-wrapper .mathpad-field {
+	zoom: calc(var(--mathpad-rendered-equation-zoom, 1) * var(--mathpad-inline-scale, 1));
 }

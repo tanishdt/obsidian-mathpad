@@ -20,6 +20,7 @@ import {
 import type { MathfieldElement } from "mathlive";
 import { Menu, setIcon } from "obsidian";
 import { type EquationAlign, readAlignment, withAlignment } from "./equation-align";
+import { INLINE_SIZES, inlineSizeChoice, readInlineSize, type InlineSize, withInlineSize } from "./inline-size";
 import { collectMathRanges, mathWidgetRange, type MathRange } from "./math-parsing";
 import { toMathJaxLatex } from "./mathjax-compat";
 
@@ -73,6 +74,7 @@ class MathPadInlineWidget extends WidgetType {
 	/** The formula as shown in the editor, without the alignment comment. */
 	private body: string;
 	private align: EquationAlign;
+	private size: InlineSize;
 
 	constructor(
 		private readonly span: WidgetSpan,
@@ -82,7 +84,9 @@ class MathPadInlineWidget extends WidgetType {
 		private readonly selected = false
 	) {
 		super();
-		const parsed = isInline ? { body: equation.trim() ? equation : "", align: "center" as EquationAlign } : readAlignment(equation);
+		const sizing = isInline ? readInlineSize(equation) : { body: equation, size: "" as const };
+		this.size = sizing.size;
+		const parsed = isInline ? { body: sizing.body, align: "center" as EquationAlign } : readAlignment(equation);
 		this.body = parsed.body;
 		this.align = parsed.align;
 	}
@@ -115,6 +119,7 @@ class MathPadInlineWidget extends WidgetType {
 		mfe.defaultMode = this.isInline ? "inline-math" : "math";
 		mfe.dataset.from = `${this.span.from}`;
 		mfe.dataset.to = `${this.span.to}`;
+		this.applyInlineSize(mfe);
 		mfe.dataset.initialValue = this.body;
 
 		this.applyVisibilityClasses(wrapper);
@@ -134,6 +139,7 @@ class MathPadInlineWidget extends WidgetType {
 		mfe.defaultMode = this.isInline ? "inline-math" : "math";
 		mfe.dataset.from = `${this.span.from}`;
 		mfe.dataset.to = `${this.span.to}`;
+		this.applyInlineSize(mfe);
 
 		const activeEl = wrapper.doc.activeElement;
 		const focused = activeEl === mfe || (activeEl instanceof Node && mfe.contains(activeEl));
@@ -151,6 +157,15 @@ class MathPadInlineWidget extends WidgetType {
 		}
 
 		return true;
+	}
+
+	private applyInlineSize(mfe: MathfieldElement): void {
+		if (!this.isInline) return;
+		const choice = inlineSizeChoice(this.size);
+		mfe.dataset.mathpadInlineSize = choice.command;
+		mfe.style.setProperty("--mathpad-inline-scale", String(choice.scale));
+		const button = mfe.parentElement?.querySelector(".mathpad-widget-size-button");
+		button?.setAttribute("aria-label", "Inline equation size: " + choice.label);
 	}
 
 	private applyVisibilityClasses(wrapper: HTMLDivElement): void {
@@ -176,7 +191,7 @@ class MathPadInlineWidget extends WidgetType {
 	private bindEvents(wrapper: HTMLDivElement, mfe: MathfieldElement, view: EditorView): void {
 		const dispatchChange = (rawLatex: string) => {
 			const body = toMathJaxLatex(rawLatex);
-			const nextLatex = this.isInline ? (body || " ") : withAlignment(body, this.align);
+			const nextLatex = this.isInline ? withInlineSize(body.trim() ? body : " ", inlineSizeChoice(mfe.dataset.mathpadInlineSize).command) : withAlignment(body, this.align);
 			const from = Number.parseInt(mfe.dataset.from ?? "", 10);
 			const to = Number.parseInt(mfe.dataset.to ?? "", 10);
 			if (!mfe.isConnected || view.state.readOnly || !mathWidgetRange(view.state.doc.toString(), from, to, this.isInline)) return;
@@ -265,7 +280,23 @@ class MathPadInlineWidget extends WidgetType {
 				refocus();
 			}
 		});
-		if (!this.isInline) {
+		if (this.isInline) {
+			const sizeButton = addButton("mathpad-widget-size-button", "type", "Inline equation size: " + inlineSizeChoice(this.size).label, () => {
+				const menu = new Menu();
+				for (const choice of INLINE_SIZES) {
+					menu.addItem((item) => item.setTitle(choice.label)
+						.setChecked(inlineSizeChoice(mfe.dataset.mathpadInlineSize).command === choice.command)
+						.onClick(() => {
+							if (!mfe.isConnected || view.state.readOnly) return;
+							this.size = choice.command;
+							this.applyInlineSize(mfe);
+							dispatchChange(mfe.value);
+							refocus();
+						}));
+				}
+				showMenuBelow(menu, sizeButton, true);
+			});
+		} else {
 			const alignButton = addButton(
 				"mathpad-widget-align-button",
 				alignIcon(this.align),

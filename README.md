@@ -12,6 +12,8 @@ For factorials, permutations and combinations, open **MathPad: Find a formula** 
 
 For two expressions stacked vertically with **no line or parentheses**, type `\stack` (or `\atop`) inside a visual equation and press **Enter**. Type the top expression, press **Tab**, then type the bottom. In **Find a formula**, search `stack without line` or `top bottom`.
 
+To resize **one inline equation**, choose **Size** in the expanded editor, or open the **Inline equation size** button in the Live Preview equation toolbar. Pick Default, Large, Larger, Extra large, or Huge. The choice is saved in that equation's LaTeX and renders in Reading View, including in Canvas notes. It doesn't resize nearby text or other equations. Choose **Default** to remove the override.
+
 To make finished equations bigger, open **Settings → MathPad → Equation display → Rendered equation size**. Choose 75–200%. It works for inline and block math in notes and Canvas; 100% keeps the original size. No LaTeX is rewritten.
 
 For a square root, type `\sqrt` or `\root` in a visual equation and press Enter, then type under the radical. In **MathPad: Find a formula**, search `√`, `square root`, or `under root`. New equation fields get focus in Canvas even when the card editor restores its caret. Use `\xbar`, `\Xbar`, `\ybar`, and `\Ybar` for the four letter bars, or `\neq` for ≠. This release also includes the inline slash command, Canvas expansion, equation deletion, and the Reading View infinity fix. See [how to insert equations](#start-here-type-an-equation-in-a-note) or browse [all formulas](#all-formulas).

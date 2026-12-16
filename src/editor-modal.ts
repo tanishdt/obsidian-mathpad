@@ -1,6 +1,7 @@
 import type { MathfieldElement } from "mathlive";
 import { App, type Editor, type EditorPosition, type KeymapEventHandler, Menu, Modal, Platform, Scope, setIcon } from "obsidian";
 import { type EquationAlign, readAlignment, withAlignment } from "./equation-align";
+import { INLINE_SIZES, inlineSizeChoice, readInlineSize, type InlineSize, withInlineSize } from "./inline-size";
 import type { EquationRange } from "./equation-suggest";
 import {
 	bindCancelShortcuts,
@@ -39,6 +40,7 @@ export class MathPadEditorModal extends Modal {
 	private insertHotkey?: KeymapEventHandler;
 	private menuEscape?: Scope;
 	private align: EquationAlign = "center";
+	private inlineSize: InlineSize = "";
 	private originalCommand?: string;
 
 	constructor(
@@ -116,7 +118,9 @@ export class MathPadEditorModal extends Modal {
 
 		const parsed = parseMathSelection(target.text, this.inline);
 		this.resultTemplate = (body) => this.widgetTarget && this.inline && !body.trim() ? "$ $" : parsed.resultRenderTemplate(body);
-		const initial = this.inline ? { body: parsed.initialLatex.trim() ? parsed.initialLatex : "", align: "center" as EquationAlign } : readAlignment(parsed.initialLatex);
+		const sizing = this.inline ? readInlineSize(parsed.initialLatex) : { body: parsed.initialLatex, size: "" as const };
+		const initial = this.inline ? { body: sizing.body, align: "center" as EquationAlign } : readAlignment(parsed.initialLatex);
+		this.inlineSize = sizing.size;
 		this.align = initial.align;
 		this.renderedResult = this.resultTemplate(parsed.initialLatex);
 
@@ -126,6 +130,7 @@ export class MathPadEditorModal extends Modal {
 			id: "mathpad-modal-field",
 			onInput: (val) => this.updateResult(val),
 		});
+		this.updateInlineSize();
 		bindCancelShortcuts(this.mfe, (outcome, bothSides) => {
 			cancelNotice(outcome, bothSides);
 			if (this.mfe) {
@@ -154,7 +159,11 @@ export class MathPadEditorModal extends Modal {
 
 	private updateResult(value: string): void {
 		const body = toMathJaxLatex(value);
-		this.renderedResult = this.resultTemplate(this.inline ? body : withAlignment(body, this.align));
+		this.renderedResult = this.resultTemplate(this.inline ? withInlineSize(body, this.inlineSize) : withAlignment(body, this.align));
+	}
+
+	private updateInlineSize(): void {
+		if (this.inline && this.mfe) this.mfe.style.setProperty("--mathpad-inline-scale", String(inlineSizeChoice(this.inlineSize).scale));
 	}
 
 	private focusWhenShown(atEnd = false): void {
@@ -228,7 +237,24 @@ export class MathPadEditorModal extends Modal {
 			this.updateResult(this.mfe.value);
 		};
 		addTool("Cross out term", "strikethrough", () => crossOut(true));
-		if (!this.inline) {
+		if (this.inline) {
+			const sizeBtn = group.createEl("button", { cls: "mathpad-action-btn", attr: { type: "button", "aria-label": "Inline equation size" } });
+			setIcon(sizeBtn.createSpan({ cls: "mathpad-btn-icon" }), "type");
+			const sizeLabel = sizeBtn.createSpan({ text: "Size: " + inlineSizeChoice(this.inlineSize).label });
+			sizeBtn.addEventListener("click", () => {
+				const menu = new Menu();
+				for (const choice of INLINE_SIZES) {
+					menu.addItem((item) => item.setTitle(choice.label).setChecked(this.inlineSize === choice.command).onClick(() => {
+						this.inlineSize = choice.command;
+						sizeLabel.textContent = "Size: " + choice.label;
+						this.updateInlineSize();
+						if (this.mfe) this.updateResult(this.mfe.value);
+						this.focusWhenShown();
+					}));
+				}
+				showMenuBelow(menu, sizeBtn, true);
+			});
+		} else {
 			const alignBtn = group.createEl("button", { cls: "mathpad-action-btn", attr: { type: "button" } });
 			setIcon(alignBtn.createSpan({ cls: "mathpad-btn-icon" }), "align-center");
 			alignBtn.createSpan({ text: "Align" });
