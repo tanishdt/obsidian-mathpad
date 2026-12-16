@@ -12,6 +12,7 @@ import {
 	type TextAreaComponent,
 	TFile,
 } from "obsidian";
+import { shouldYieldBinomialSlash } from "./binomial-coefficient";
 import { DrawModal } from "./draw-modal";
 import { MathPadEditorModal } from "./editor-modal";
 import { convertToEquation, EquationSuggest, type EquationRange } from "./equation-suggest";
@@ -119,7 +120,13 @@ export default class MathPadPlugin extends Plugin {
 		const equationPopup = (editor: Editor) => this.openEditorModal(editor, false);
 		const equations = new EquationSuggest(this.app, () => this.settings.equationSlash, equationPopup,
 			(editor, range) => this.openEditorModal(editor, true, range),
-			() => this.settings.enableInlineEditorMode && this.settings.enableInlineMathWidgets && !this.showRawLatex);
+			() => this.settings.enableInlineEditorMode && this.settings.enableInlineMathWidgets && !this.showRawLatex,
+			() => {
+				const id = "math-symbols-slash";
+				if (!isCommunityPluginEnabled(this.app, id)) return false;
+				const app = this.app as unknown as { plugins?: { plugins?: Record<string, Parameters<typeof shouldYieldBinomialSlash>[0]> } };
+				return shouldYieldBinomialSlash(app.plugins?.plugins?.[id]);
+			});
 		this.registerEditorSuggest(equations);
 		this.app.workspace.onLayoutReady(() => equations.prioritise());
 		this.registerEvent(this.app.workspace.on("layout-change", () => equations.prioritise()));

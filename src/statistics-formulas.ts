@@ -1,3 +1,5 @@
+import { STACK_PREVIEW } from "./stack-template";
+import { BINOMIAL_LATEX } from "./binomial-coefficient";
 import type { FormulaEntry } from "./formula-search";
 
 const raw = String.raw;
@@ -223,7 +225,8 @@ export const STATISTICS_FORMULAS: readonly StatsFormula[] = [
 	symbol("conditionalnotation", "P(A | B) (conditional probability notation)", raw`P(A\mid B)`, "Probability of A given that B occurs.", ["conditionalprobabilitysymbol", "conditionalprobabilitynotation"]),
 	symbol("permutationnotation", "nPr (permutation notation)", raw`{}_nP_r`, "Ordered selection of r distinct items from n.", ["permutationsymbol", "nprsymbol", "nprnotation"]),
 	symbol("combinationnotation", "nCr (combination notation)", raw`{}_nC_r`, "Unordered selection of r distinct items from n.", ["combinationsymbol", "ncrsymbol", "ncrnotation"]),
-	symbol("binomialcoefficient", "n choose r (binomial coefficient)", raw`\binom{n}{r}`, "Stacked notation equivalent to nCr.", ["nchooser", "binomialcoefficientsymbol"]),
+	symbol("binomialcoefficient", "n choose r (binomial coefficient)", BINOMIAL_LATEX, "Stacked notation equivalent to nCr.", ["nchooser", "nchoosek", "binomialcoefficientsymbol"]),
+	symbol("stack", "Stack without a line", STACK_PREVIEW, "Put any expression above another, with no bar or surrounding parentheses.", ["stackwithoutline", "topbottom", "barlessstack", "verticalstack"]),
 	{ ...entry("squareroot", "√ (square root)", raw`\sqrt{x}`, "Insert a radical and type the expression under the bar.", ["sqrt", "root", "radical", "underroot"]), topic: "Symbols" },
 ];
 
@@ -233,6 +236,7 @@ export const STATISTICS_COMMANDS: ReadonlyMap<string, string> = new Map(
 
 /** Generic terms show the meaningful variants before less direct text matches. */
 const formulaGroups: Readonly<Record<string, readonly string[]>> = {
+	atop: ["stack"],
 	squareroot: ["squareroot"],
 	sqrt: ["squareroot"],
 	root: ["squareroot"],
@@ -272,6 +276,7 @@ const formulaGroups: Readonly<Record<string, readonly string[]>> = {
 const normalize = (value: string): string => value.toLowerCase().replace(/[^a-z0-9]/g, "");
 function lookupKey(query: string): string {
 	const literal = query.trim().replace(/^\\/, "");
+	if (literal.toLowerCase() === "/n choose k") return "nchoosek";
 	if (literal === "Xbar" || literal === "X̄") return "capitalxbar";
 	if (literal === "Ybar" || literal === "Ȳ" || literal === "Ȳ") return "capitalybar";
 	if (literal === "!") return "factorialsymbol";

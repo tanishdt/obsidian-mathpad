@@ -12,7 +12,10 @@ import { maskCodeRegions } from "./math-parsing";
 import { focusNewField } from "./equation-focus";
 import { EditorView } from "@codemirror/view";
 
-type Entry = (typeof EQUATION_COMMANDS)[number];
+import { BINOMIAL_SLASH_NAME, insertBinomialSlash, matchBinomialSlash } from "./binomial-coefficient";
+
+const binomialEntry = { mode: "binomial", name: BINOMIAL_SLASH_NAME, hint: "Insert a stacked binomial coefficient" } as const;
+type Entry = (typeof EQUATION_COMMANDS)[number] | typeof binomialEntry;
 
 interface SuggestRegistry {
 	editorSuggest?: { suggests?: unknown[] };
@@ -102,7 +105,8 @@ export class EquationSuggest extends EditorSuggest<Entry> {
 		private readonly enabled: () => boolean,
 		private readonly openPopup: (editor: Editor) => void,
 		private readonly openInlinePopup: (editor: Editor, range: EquationRange) => void,
-		private readonly inlineWidgetEnabled: () => boolean
+		private readonly inlineWidgetEnabled: () => boolean,
+		private readonly yieldBinomialSlash: () => boolean
 	) {
 		super(app);
 	}
@@ -122,7 +126,8 @@ export class EquationSuggest extends EditorSuggest<Entry> {
 		if (!this.enabled()) {
 			return null;
 		}
-		const match = matchEquationTrigger(editor.getLine(cursor.line).slice(0, cursor.ch));
+		const before = editor.getLine(cursor.line).slice(0, cursor.ch);
+		const match = matchEquationTrigger(before) ?? (this.yieldBinomialSlash() ? null : matchBinomialSlash(before));
 		if (!match) {
 			return null;
 		}
@@ -134,6 +139,7 @@ export class EquationSuggest extends EditorSuggest<Entry> {
 	}
 
 	getSuggestions(context: EditorSuggestContext): Entry[] {
+		if (context.query === BINOMIAL_SLASH_NAME) return this.yieldBinomialSlash() ? [] : [binomialEntry];
 		return EQUATION_COMMANDS.filter((command) => command.name.startsWith(context.query));
 	}
 
@@ -141,12 +147,19 @@ export class EquationSuggest extends EditorSuggest<Entry> {
 		el.addClass("mathpad-equation-suggestion");
 		el.createSpan({ cls: "mathpad-equation-name", text: `/${entry.name}` });
 		el.createSpan({ cls: "mathpad-equation-hint", text: entry.hint });
+		if (entry.mode === "binomial") return;
 		el.createSpan({ cls: "mathpad-equation-popup", text: "↗", attr: { "aria-label": "Open in popup" } });
 	}
 
 	selectSuggestion(entry: Entry, evt: MouseEvent | KeyboardEvent): void {
 		const context = this.context;
 		if (!context) {
+			return;
+		}
+		if (entry.mode === "binomial") {
+			const { editor, start, end } = context;
+			this.close();
+			if (!this.yieldBinomialSlash()) insertBinomialSlash(editor, start, end);
 			return;
 		}
 		const popup = !!(evt.target as HTMLElement | null)?.closest?.(".mathpad-equation-popup");

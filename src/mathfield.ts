@@ -4,6 +4,7 @@ import { type Menu, Notice } from "obsidian";
 import { registerBundledMathFonts } from "./fonts";
 import { cancelAcrossEquation, toggleCancelText } from "./cancel";
 import { attachShorthands } from "./shorthands";
+import { STACK_EDITABLE, STACK_PREVIEW } from "./stack-template";
 import { attachStatisticsCommands } from "./statistics-commands";
 
 type MathfieldElementCtor = typeof import("mathlive")["MathfieldElement"];
@@ -372,6 +373,10 @@ export function createMathfield(config: MathfieldConfig): MathfieldElement {
 }
 
 export function insertIntoMathfield(mathfield: MathfieldElement, latex: string): void {
+	if (latex === STACK_PREVIEW) {
+		mathfield.insert(STACK_EDITABLE, { insertionMode: "insertAfter", selectionMode: "placeholder", format: "latex" });
+		return;
+	}
 	if (!mathfield.value.trim()) {
 		mathfield.value = latex;
 		return;

@@ -1,6 +1,7 @@
 import type { MathfieldElement } from "mathlive";
 import { finishRenderMath, loadMathJax, renderMath } from "obsidian";
 import { INFINITY_LATEX, matchesInfinityCommand } from "./mathjax-compat";
+import { STACK_EDITABLE } from "./stack-template";
 import { suggestionPortal } from "./suggestion-portal";
 import { isDirectStatisticsQuery, statisticsMatches } from "./statistics-formulas";
 
@@ -35,8 +36,9 @@ export function attachStatisticsCommands(field: MathfieldElement): WeakSet<Keybo
 		// Discard only the command buffer; MathLive restores the insertion point.
 		field.executeCommand(["complete", "reject"]);
 		const radical = id === "squareroot";
-		field.insert(radical ? String.raw`\sqrt{#?}` : latex, {
-			format: "latex", insertionMode: "replaceSelection", selectionMode: radical ? "placeholder" : "after",
+		const stack = id === "stack";
+		field.insert(radical ? String.raw`\sqrt{#?}` : stack ? STACK_EDITABLE : latex, {
+			format: "latex", insertionMode: "replaceSelection", selectionMode: radical || stack ? "placeholder" : "after",
 		});
 		field.focus();
 	};

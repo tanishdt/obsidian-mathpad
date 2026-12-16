@@ -1,9 +1,9 @@
 {
 	"id": "mathpad",
 	"name": "MathPad",
-	"version": "1.3.13",
+	"version": "1.3.14",
 	"minAppVersion": "1.1.13",
-	"description": "Edit equations, insert symbols, and search an offline math formula library including 208 probability, statistics and combinatorics entries.",
+	"description": "Edit equations, insert symbols, and search an offline math formula library including 209 probability, statistics and combinatorics entries.",
 	"author": "Tanish",
 	"authorUrl": "https://tanish.digital",
 	"isDesktopOnly": false

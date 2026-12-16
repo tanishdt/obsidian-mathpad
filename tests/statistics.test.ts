@@ -31,7 +31,7 @@ test("in-equation statistics search accepts spaces and hyphens and ranks exact m
 
 test("both statistics search surfaces prioritize variants and retain exact matches", () => {
 	assert.equal(STATISTICS_FORMULAS.filter(({ topic }) => topic === "Probability & Statistics").length, 196);
-	assert.equal(new Set(STATISTICS_FORMULAS.map(({ id }) => id)).size, 209);
+	assert.equal(new Set(STATISTICS_FORMULAS.map(({ id }) => id)).size, 210);
 	for (const lookup of [statisticsMatches, searchOfflineFormulas]) {
 		for (const query of ["standard deviation", "std dev", "stdev"]) {
 			const [population, sample] = lookup(query);
@@ -126,4 +126,22 @@ test("counting and probability notations are available in both insertion surface
 	assert.equal(toMathJaxLatex("\\nprsymbol+\\ncrsymbol"), "{}_nP_r+{}_nC_r");
 	const nativeLatex = "P(A\\mid B)+P(A\\cup B)+P(A\\cap B)";
 	assert.equal(toMathJaxLatex(nativeLatex), nativeLatex);
+});
+
+test("n choose k resolves directly to the stacked coefficient", () => {
+	for (const lookup of [statisticsMatches, searchOfflineFormulas]) {
+		for (const spelling of ["n choose k", "/n choose k", "nchoosek", "binomial coefficient"]) {
+			assert.equal(lookup(spelling)[0]?.latex, "\\binom{n}{k}");
+		}
+	}
+});
+
+test("a line-free stack is discoverable without rewriting the native atop operator", () => {
+	for (const lookup of [statisticsMatches, searchOfflineFormulas]) {
+		for (const spelling of ["stack", "stack without line", "top bottom", "\\atop"]) {
+			assert.equal(lookup(spelling)[0]?.latex, "\\genfrac{}{}{0pt}{}{a}{b}");
+		}
+	}
+	const nativeAtop = "{a \\atop b}";
+	assert.equal(toMathJaxLatex(nativeAtop), nativeAtop);
 });

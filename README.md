@@ -4,9 +4,13 @@
 
 ## Latest release
 
-[1.3.13](https://github.com/tanishdt/obsidian-mathpad/releases/tag/1.3.13)
+[1.3.14](https://github.com/tanishdt/obsidian-mathpad/releases/tag/1.3.14)
+
+Type `/n choose k` in a note and press **Enter** to insert the stacked binomial coefficient. If Math Symbols 1.3.1 or later has its slash menu enabled, that menu handles the shortcut instead. For the stacked form regardless of plugin settings, search `n choose k` in **MathPad: Find a formula** or type `\nchoosek` in a visual equation.
 
 For factorials, permutations and combinations, open **MathPad: Find a formula** or use a backslash in a visual equation. `\factorial`, `\npr`, and `\ncr` insert the full formulas. Try `\nprsymbol` or `\ncrsymbol` for notation only. Search “permutations” or “combinations” for the with- and without-repetition cases, or type `\union`, `\intersection`, `\complement`, `\given`, or `\conditionalnotation` for probability notation.
+
+For two expressions stacked vertically with **no line or parentheses**, type `\stack` (or `\atop`) inside a visual equation and press **Enter**. Type the top expression, press **Tab**, then type the bottom. In **Find a formula**, search `stack without line` or `top bottom`.
 
 To make finished equations bigger, open **Settings → MathPad → Equation display → Rendered equation size**. Choose 75–200%. It works for inline and block math in notes and Canvas; 100% keeps the original size. No LaTeX is rewritten.
 
@@ -232,7 +236,7 @@ These are the built-in drawing targets, grouped by kind. The parser combines the
 MathPad offers two ways to insert a formula:
 
 - **Inside a visual equation:** type `\` then a statistics or probability name. `\standard deviation` shows population (divide by N) first and then sample (divide by n−1). `\correlation` shows sample and population Pearson first. Try `\probability`, `\conditional probability`, `\at least one`, `\binomial`, `\odds`, `\Bayes` or `\expected payoff`. Spaces and hyphens work in formula names.
-- **In the offline library:** use **MathPad: Find a formula** for all **305** formulas, including the **208 probability, statistics, and combinatorics templates and symbols** below and **97** additional formulas from algebra through machine learning. This is also where you can read the assumptions associated with each formula.
+- **In the offline library:** use **MathPad: Find a formula** for all **306** formulas, including the **209 probability, statistics, and combinatorics templates and symbols** below and **97** additional formulas from algebra through machine learning. This is also where you can read the assumptions associated with each formula.
 
 Open a group below to see every formula and its copyable LaTeX. In the statistics tables, the second column contains the exact command and aliases. More natural names and prefixes also work.
 
@@ -373,7 +377,7 @@ Open a group below to see every formula and its copyable LaTeX. In the statistic
 | P(A &#124; B) (conditional probability notation) | <code>\conditionalnotation</code> | <code>P(A\mid B)</code> |
 | nPr (permutation notation) | <code>\permutationnotation</code> | <code>{}_nP_r</code> |
 | nCr (combination notation) | <code>\combinationnotation</code> | <code>{}_nC_r</code> |
-| n choose r (binomial coefficient) | <code>\binomialcoefficient</code> | <code>\binom{n}{r}</code> |
+| n choose r (binomial coefficient) | <code>\binomialcoefficient</code>, <code>\nchoosek</code> | <code>\binom{n}{k}</code> |
 | Fundamental counting principle | <code>\countingrule</code>, <code>\countingprinciple</code>, <code>\multiplicationcountingrule</code> | <code>N=n_1n_2\cdots n_k</code> |
 | Permutations without replacement | <code>\permutations</code>, <code>\npr</code> | <code>{}_nP_r=\frac{n!}{(n-r)!}</code> |
 | Combinations without replacement | <code>\combinations</code>, <code>\ncr</code> | <code>{}_nC_r=\binom{n}{r}=\frac{n!}{r!(n-r)!}</code> |
