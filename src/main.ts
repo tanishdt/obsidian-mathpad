@@ -702,7 +702,7 @@ export class MathPadSettingTab extends PluginSettingTab {
 				heading: "Slash command",
 				rows: [
 					{
-						name: "Type /equation",
+						name: "Type /equation or /formula",
 						desc: "Turn the current line into an equation block without opening a window.",
 						addControl: toggle("equationSlash"),
 					},

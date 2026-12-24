@@ -31,7 +31,7 @@ test("in-equation statistics search accepts spaces and hyphens and ranks exact m
 
 test("both statistics search surfaces prioritize variants and retain exact matches", () => {
 	assert.equal(STATISTICS_FORMULAS.filter(({ topic }) => topic === "Probability & Statistics").length, 196);
-	assert.equal(new Set(STATISTICS_FORMULAS.map(({ id }) => id)).size, 210);
+	assert.equal(new Set(STATISTICS_FORMULAS.map(({ id }) => id)).size, 412);
 	for (const lookup of [statisticsMatches, searchOfflineFormulas]) {
 		for (const query of ["standard deviation", "std dev", "stdev"]) {
 			const [population, sample] = lookup(query);

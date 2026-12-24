@@ -56,7 +56,7 @@ export class GuideModal extends Modal {
 		section(
 			"search",
 			"Offline formula library",
-			"Search built-in formulas across Algebra, Calculus, Linear Algebra, Statistics, Physics, Chemistry, and ML — works offline forever.",
+			"Search built-in formulas across Algebra, Calculus, Linear algebra, statistics, CFA Quant, physics and more. Type /formula followed by a name in your note, or search the offline library.",
 			{ text: "Find a formula", run: () => this.actions.findFormula() }
 		);
 		section(

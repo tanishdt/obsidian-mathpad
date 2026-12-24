@@ -30,7 +30,7 @@ export function attachStatisticsCommands(field: MathfieldElement): WeakSet<Keybo
 		unwatch = undefined;
 	};
 	const query = () => field.isConnected && field.mode === "latex"
-		? /\\([a-z]*)$/i.exec(field.getValue(0, field.position))?.[1] : undefined;
+		? /\\([a-z0-9]*)$/i.exec(field.getValue(0, field.position))?.[1] : undefined;
 	const choose = (latex: string, id?: string) => {
 		if (!field.isConnected || field.mode !== "latex") return;
 		// Discard only the command buffer; MathLive restores the insertion point.

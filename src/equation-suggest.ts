@@ -11,11 +11,15 @@ import { buildEquationBlock, EQUATION_COMMANDS, type EquationMode, matchEquation
 import { maskCodeRegions } from "./math-parsing";
 import { focusNewField } from "./equation-focus";
 import { EditorView } from "@codemirror/view";
+import { FormulaLibraryModal } from "./formula-library";
+import { formulaSlashSuggestions, insertFormulaSlash, isFormulaSlashQuery, matchFormulaSlash } from "./formula-slash";
 
 import { BINOMIAL_SLASH_NAME, insertBinomialSlash, matchBinomialSlash } from "./binomial-coefficient";
 
 const binomialEntry = { mode: "binomial", name: BINOMIAL_SLASH_NAME, hint: "Insert a stacked binomial coefficient" } as const;
-type Entry = (typeof EQUATION_COMMANDS)[number] | typeof binomialEntry;
+const formulaEntry = { mode: "formula", name: "formula", hint: "Search the offline formula library" } as const;
+type FormulaResult = { mode: "formula-result"; name: string; hint: string; latex: string };
+type Entry = (typeof EQUATION_COMMANDS)[number] | typeof binomialEntry | typeof formulaEntry | FormulaResult;
 
 interface SuggestRegistry {
 	editorSuggest?: { suggests?: unknown[] };
@@ -127,7 +131,7 @@ export class EquationSuggest extends EditorSuggest<Entry> {
 			return null;
 		}
 		const before = editor.getLine(cursor.line).slice(0, cursor.ch);
-		const match = matchEquationTrigger(before) ?? (this.yieldBinomialSlash() ? null : matchBinomialSlash(before));
+		const match = matchEquationTrigger(before) ?? matchFormulaSlash(before) ?? (this.yieldBinomialSlash() ? null : matchBinomialSlash(before));
 		if (!match) {
 			return null;
 		}
@@ -140,20 +144,44 @@ export class EquationSuggest extends EditorSuggest<Entry> {
 
 	getSuggestions(context: EditorSuggestContext): Entry[] {
 		if (context.query === BINOMIAL_SLASH_NAME) return this.yieldBinomialSlash() ? [] : [binomialEntry];
+		if (isFormulaSlashQuery(context.query)) {
+			const results: FormulaResult[] = formulaSlashSuggestions(context.query).map((entry) => ({ mode: "formula-result", name: entry.name, hint: entry.topic, latex: entry.latex }));
+			return [...results, formulaEntry];
+		}
 		return EQUATION_COMMANDS.filter((command) => command.name.startsWith(context.query));
 	}
 
 	renderSuggestion(entry: Entry, el: HTMLElement): void {
 		el.addClass("mathpad-equation-suggestion");
-		el.createSpan({ cls: "mathpad-equation-name", text: `/${entry.name}` });
+		el.createSpan({ cls: "mathpad-equation-name", text: entry.mode === "formula-result" ? entry.name : `/${entry.name}` });
 		el.createSpan({ cls: "mathpad-equation-hint", text: entry.hint });
-		if (entry.mode === "binomial") return;
+		if (entry.mode === "binomial" || entry.mode === "formula" || entry.mode === "formula-result") return;
 		el.createSpan({ cls: "mathpad-equation-popup", text: "↗", attr: { "aria-label": "Open in popup" } });
 	}
 
 	selectSuggestion(entry: Entry, evt: MouseEvent | KeyboardEvent): void {
 		const context = this.context;
 		if (!context) {
+			return;
+		}
+		if (entry.mode === "formula-result") {
+			const { editor, start, end } = context;
+			this.close();
+			insertFormulaSlash(editor, start, end, entry.latex);
+			return;
+		}
+		if (entry.mode === "formula") {
+			const { editor, start, end, query } = context;
+			const expected = editor.getRange(start, end);
+			this.close();
+			new FormulaLibraryModal(this.app, (latex) => {
+				if (editor.getRange(start, end) !== expected) {
+					new Notice("The original formula command changed; choose it again.");
+					return false;
+				}
+				insertFormulaSlash(editor, start, end, latex);
+				return true;
+			}, query.startsWith("formula ") ? query.slice("formula ".length) : "").open();
 			return;
 		}
 		if (entry.mode === "binomial") {

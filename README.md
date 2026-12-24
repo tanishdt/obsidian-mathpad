@@ -4,7 +4,9 @@
 
 ## Latest release
 
-[1.3.14](https://github.com/tanishdt/obsidian-mathpad/releases/tag/1.3.14)
+[1.3.16](https://github.com/tanishdt/obsidian-mathpad/releases/tag/1.3.16)
+
+**CFA Quant is built in by default.** Type `/formula paired t`, `/formula regression ANOVA`, or `/formula R²` directly in a note and press Enter on the result to insert the formula. Type `/formula` and select the command to open the full preview library. Inside a visual equation, backslash commands such as `\pairedstdev`, `\lefttailz`, `\predictioninterval`, and `\capm` work too. [Topic and command index for all CFA Quant additions](docs/CFA-Quant-formulas.md). The full library works offline. Existing content and normal math shortcuts are retained.
 
 Type `/n choose k` in a note and press **Enter** to insert the stacked binomial coefficient. If Math Symbols 1.3.1 or later has its slash menu enabled, that menu handles the shortcut instead. For the stacked form regardless of plugin settings, search `n choose k` in **MathPad: Find a formula** or type `\nchoosek` in a visual equation.
 
@@ -235,10 +237,11 @@ These are the built-in drawing targets, grouped by kind. The parser combines the
 
 ## All formulas
 
-MathPad offers two ways to insert a formula:
+MathPad offers three ways to insert a formula:
 
 - **Inside a visual equation:** type `\` then a statistics or probability name. `\standard deviation` shows population (divide by N) first and then sample (divide by n−1). `\correlation` shows sample and population Pearson first. Try `\probability`, `\conditional probability`, `\at least one`, `\binomial`, `\odds`, `\Bayes` or `\expected payoff`. Spaces and hyphens work in formula names.
-- **In the offline library:** use **MathPad: Find a formula** for all **306** formulas, including the **209 probability, statistics, and combinatorics templates and symbols** below and **97** additional formulas from algebra through machine learning. This is also where you can read the assumptions associated with each formula.
+- **In a note:** type `/formula` to open the full offline library, or type `/formula paired differences` (or another query) and select a result to insert it directly.
+- **In the offline library:** use **MathPad: Find a formula** for all **509** templates and symbols: the **210 existing probability, statistics, and combinatorics entries**, **202 new CFA Quant additions** covering the learning modules (see [CFA Quant index](docs/CFA-Quant-formulas.md)), and **97** additional formulas from algebra through machine learning. This is also where you can read the assumptions associated with each formula.
 
 Open a group below to see every formula and its copyable LaTeX. In the statistics tables, the second column contains the exact command and aliases. More natural names and prefixes also work.
 

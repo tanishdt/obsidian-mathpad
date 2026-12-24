@@ -1,3 +1,4 @@
+import { CFA_QUANT_FORMULAS } from "./cfa-quant-formulas";
 import { STACK_PREVIEW } from "./stack-template";
 import { BINOMIAL_LATEX } from "./binomial-coefficient";
 import type { FormulaEntry } from "./formula-search";
@@ -163,7 +164,7 @@ export const STATISTICS_FORMULAS: readonly StatsFormula[] = [
 	entry("welcht", "Welch two-sample t statistic", raw`t=\frac{(\bar x_1-\bar x_2)-\Delta_0}{\sqrt{s_1^2/n_1+s_2^2/n_2}}`, "Independent samples; does not assume equal variances.", ["twosamplet", "unequalvariancettest"]),
 	entry("welchdegreesoffreedom", "Welch–Satterthwaite degrees of freedom", raw`\nu\approx\frac{(s_1^2/n_1+s_2^2/n_2)^2}{(s_1^2/n_1)^2/(n_1-1)+(s_2^2/n_2)^2/(n_2-1)}`, "Approximate degrees of freedom used by the Welch t test and interval.", ["welchdf", "satterthwaite"]),
 	entry("welchinterval", "Confidence interval for two means (Welch)", raw`(\bar x_1-\bar x_2)\pm t_{1-\alpha/2,\nu}\sqrt{s_1^2/n_1+s_2^2/n_2}`, "ν is the Welch–Satterthwaite degrees of freedom."),
-	entry("pairedt", "Paired t statistic", raw`t=\frac{\bar d-\Delta_0}{s_d/\sqrt n},\quad \nu=n-1`, "Compute d within each pair first; n counts pairs.", ["pairedttest"]),
+	entry("pairedt", "Paired t statistic", raw`t=\frac{\bar d-\Delta_0}{s_d/\sqrt n},\quad \nu=n-1`, "Compute d within each pair first; n counts pairs. Delta_0 is the hypothesized mean paired difference.", ["pairedttest"]),
 	entry("pairedinterval", "Confidence interval for paired differences", raw`\bar d\pm t_{1-\alpha/2,n-1}\frac{s_d}{\sqrt n}`, "Use the standard deviation of the paired differences."),
 	entry("pooledvariance", "Pooled sample variance", raw`s_p^2=\frac{(n_1-1)s_1^2+(n_2-1)s_2^2}{n_1+n_2-2}`, "Pooled estimate under the common-variance assumption."),
 	entry("pooledttest", "Pooled two-sample t statistic", raw`t=\frac{(\bar x_1-\bar x_2)-\Delta_0}{s_p\sqrt{1/n_1+1/n_2}},\quad \nu=n_1+n_2-2`, "Independent samples with a common population variance.", ["equalvariancettest"]),
@@ -228,6 +229,7 @@ export const STATISTICS_FORMULAS: readonly StatsFormula[] = [
 	symbol("binomialcoefficient", "n choose r (binomial coefficient)", BINOMIAL_LATEX, "Stacked notation equivalent to nCr.", ["nchooser", "nchoosek", "binomialcoefficientsymbol"]),
 	symbol("stack", "Stack without a line", STACK_PREVIEW, "Put any expression above another, with no bar or surrounding parentheses.", ["stackwithoutline", "topbottom", "barlessstack", "verticalstack"]),
 	{ ...entry("squareroot", "√ (square root)", raw`\sqrt{x}`, "Insert a radical and type the expression under the bar.", ["sqrt", "root", "radical", "underroot"]), topic: "Symbols" },
+	...CFA_QUANT_FORMULAS,
 ];
 
 export const STATISTICS_COMMANDS: ReadonlyMap<string, string> = new Map(
@@ -272,11 +274,54 @@ const formulaGroups: Readonly<Record<string, readonly string[]>> = {
 	semideviation: ["meansemideviation", "downsidedeviation", "sampletargetdownsidedeviation", "belowtargetsemideviation"],
 	downsidedeviation: ["downsidedeviation", "sampletargetdownsidedeviation", "belowtargetsemideviation", "meansemideviation"],
 	semivariance: ["semivariance", "targetsemivariance", "uppersemivariance"],
+	// CFA Quant common names and exam notation; preserve precise variants.
+	cfaquant: CFA_QUANT_FORMULAS.map(({ id }) => id),
+	hypothesistesting: ["hypothesisteststatistic", "lefttailedtest", "righttailedtest", "twotailedtest", "typeoneerror", "typetwoerror", "testpower", "onesamplet", "onesamplez"],
+	hypothesistest: ["hypothesisteststatistic", "lefttailedtest", "righttailedtest", "twotailedtest"],
+	ttest: ["onesamplet", "pooledttest", "welcht", "pairedt", "correlationttest", "spearmanttest"],
+	ztest: ["onesamplez", "oneproportionz", "twomeansz", "twoproportionz"],
+	twosamplet: ["pooledttest", "welcht", "pairedt"],
+	differenceinmeans: ["pooledttest", "welcht", "pairedt"],
+	twosamplettest: ["pooledttest", "welcht", "pairedt"],
+	paireddifferences: ["paireddifferences", "pairedmean", "pairedvariance", "pairedstdev", "pairedstandarderror", "pairedt", "pairedinterval"],
+	paireddifferencestest: ["pairedt", "paireddifferences", "pairedmean", "pairedstdev", "pairedstandarderror", "pairedinterval"],
+	pairedtest: ["pairedt", "pairedinterval", "pairedmean", "pairedstdev", "pairedstandarderror"],
+	pairedttest: ["pairedt", "pairedmean", "pairedstdev", "pairedstandarderror", "pairedinterval"],
+	ci: ["confidenceintervalgeneral", "meanconfidenceinterval", "meanzinterval", "pairedinterval", "pooledconfidenceinterval", "welchinterval"],
+	confidenceinterval: ["confidenceintervalgeneral", "meanconfidenceinterval", "meanzinterval", "pairedinterval", "pooledconfidenceinterval", "welchinterval", "regressioncoeffinterval"],
+	pvalue: ["pvalueleft", "pvalueright", "pvaluetwo"],
+	criticalvalue: ["lefttailedtest", "righttailedtest", "twotailedtest"],
+	chisquare: ["variancechisquaretest", "chisquaredtest", "chiindependenceexpected", "chiindependencedf", "chistandardizedresidual"],
+	chisquaretest: ["chisquaredtest", "variancechisquaretest", "chiindependenceexpected", "chiindependencedf"],
+	ftest: ["ftestvariance", "varianceratiodf", "regressionfstatistic", "anova"],
+	standarderror: ["standarderror", "populationmeanstandarderror", "pairedstandarderror", "regressionslopese", "regressioninterceptse", "regressionforecastse", "standarderrorestimate"],
+	targetsemideviation: ["sampletargetdownsidedeviation", "downsidedeviation", "belowtargetsemideviation"],
+	regression: ["simplelinearregressionmodel", "regressionslope", "regressionintercept", "regressionprediction", "regressionresidual", "regressionssr", "regressiondecomposition", "rsquared", "regressionfstatistic", "standarderrorestimate", "regressionforecastse", "regressionpredictioninterval"],
+	linearregression: ["simplelinearregressionmodel", "regressionslope", "regressionintercept", "regressionprediction", "regressionresidual", "rsquared", "regressionfstatistic", "regressionforecastse"],
+	anova: ["anova", "regressiondecomposition", "regressionfstatistic", "regressionmsr", "regressionmse", "anovabetween", "anovawithin"],
+	regressionanova: ["regressiondecomposition", "regressionfstatistic", "regressionmsr", "regressionmse", "regressionssr", "residualsumofsquares", "totalsumofsquares"],
+	r2: ["rsquared", "regressionrsquaredss", "coefficientofdeterminationpearson", "adjustedrsquared"],
+	rsquared: ["rsquared", "regressionrsquaredss", "coefficientofdeterminationpearson", "adjustedrsquared"],
+	sse: ["residualsumofsquares", "regressiondecomposition"],
+	sst: ["totalsumofsquares", "regressiondecomposition"],
+	mse: ["regressionmse", "meansquarederror"],
+	spearman: ["spearman", "spearmanmidranks", "spearmanttest"],
+	tvm: ["presentvalue", "futurevalue", "annuitypresentvalue", "annuityfuturevalue", "loanpayment", "gordongrowth", "forwardinterestrate"],
+	cal: ["capitalallocationline"],
+	returns: ["holdingperiodreturn", "arithmeticreturn", "geometricreturn", "annualizedreturn", "continuouslycompoundedreturn", "cumulativereturn", "realreturn", "relativeexcessreturn"],
+	portfoliovariance: ["multiportfoliovariance", "twoassetvariance", "varianceoflinearcombination", "portfoliostandarddeviation"],
+	indexweighting: ["priceweightedindex", "marketcapweightedindex", "floatweightedindex", "fundamentalweightedindex", "equalweightedindex"],
+	var: ["normalvar", "normalvarwithmean", "historicalvar"],
+	montecarlo: ["montecarloexpectation", "montecarlose", "geometricbrownianmotion", "gbmlogreturn", "correlatednormal"],
 };
-const normalize = (value: string): string => value.toLowerCase().replace(/[^a-z0-9]/g, "");
+
+export function cleanFormulaQuery(query: string): string {
+	return query.trim().replace(/^[/\\]/, "").replace(/^formula(?:\s+|$)/i, "").trim();
+}
+
+const normalize = (value: string): string => value.normalize("NFKD").toLowerCase().replace(/[^a-z0-9]/g, "");
 function lookupKey(query: string): string {
-	const literal = query.trim().replace(/^\\/, "");
-	if (literal.toLowerCase() === "/n choose k") return "nchoosek";
+	const literal = cleanFormulaQuery(query);
 	if (literal === "Xbar" || literal === "X̄") return "capitalxbar";
 	if (literal === "Ybar" || literal === "Ȳ" || literal === "Ȳ") return "capitalybar";
 	if (literal === "!") return "factorialsymbol";
@@ -284,8 +329,7 @@ function lookupKey(query: string): string {
 	if (literal === "∪") return "union";
 	if (literal === "∩") return "intersection";
 	if (literal === "Aᶜ") return "complement";
-	if (literal === "|") return "given";
-	if (literal === "∣") return "given";
+	if (literal === "|" || literal === "∣") return "given";
 	if (literal === "Ω") return "samplespace";
 	if (literal === "∅") return "emptyset";
 	if (/^P\s*\(\s*A\s*\)$/i.test(literal)) return "probabilitynotation";
@@ -294,29 +338,37 @@ function lookupKey(query: string): string {
 	if (literal === "≠" || literal === "!=") return "notequal";
 	if (literal === "x̄") return "xbar";
 	if (literal === "ȳ" || literal === "ȳ") return "ybar";
+	if (literal === "d̄") return "pairedmean";
+	if (/^[χΧ]\s*[²2]$/u.test(literal)) return "chisquare";
 	return normalize(literal);
 }
-export function isDirectStatisticsQuery(query: string): boolean {
-	const key = lookupKey(query);
-	return Boolean(Object.prototype.hasOwnProperty.call(formulaGroups, key)) || STATISTICS_COMMANDS.has(key);
-}
 
+const tokenize = (value: string): string[] => value.normalize("NFKD").toLowerCase().replace(/[\u0300-\u036f]/g, "").split(/[^a-z0-9]+/).filter(Boolean);
 const searchable = STATISTICS_FORMULAS.map((formula) => ({
 	formula,
 	names: [formula.command, ...formula.aliases, normalize(formula.name)],
+	tokens: [...tokenize(formula.name), ...tokenize(formula.topic), ...formula.aliases, formula.command],
 }));
 
-/** Natural-language search shared by the visual equation and the offline library. */
+export function isDirectStatisticsQuery(query: string): boolean {
+	const key = lookupKey(query);
+	return Boolean(key) && (Boolean(Object.prototype.hasOwnProperty.call(formulaGroups, key)) ||
+		STATISTICS_COMMANDS.has(key) || searchable.some(({ names }) => names.includes(key)));
+}
+
+/** Natural-language search shared by the visual equation, slash search and offline library. */
 export function statisticsMatches(query: string): StatsFormula[] {
 	const normalized = lookupKey(query);
-	if (!normalized) return [...STATISTICS_FORMULAS];
+	if (!normalized) return cleanFormulaQuery(query) ? [] : [...STATISTICS_FORMULAS];
 	const group = Object.prototype.hasOwnProperty.call(formulaGroups, normalized) ? formulaGroups[normalized] : [];
-	const results = searchable.map(({ formula, names }) => {
+	const terms = tokenize(cleanFormulaQuery(query));
+	const results = searchable.map(({ formula, names, tokens }) => {
 		const groupOrder = group.indexOf(formula.id);
-		const score = groupOrder >= 0 ? groupOrder - 100
+		const score = groupOrder >= 0 ? groupOrder - 1000
 			: names.includes(normalized) ? 0
 			: names.some((name) => name.startsWith(normalized)) ? 1
-			: normalized.length >= 3 && names.some((name) => name.includes(normalized)) ? 2 : Infinity;
+			: terms.length > 1 && terms.every((term) => term.length > 1 && tokens.some((word) => word.startsWith(term))) ? 2
+			: normalized.length >= 3 && names.some((name) => name.includes(normalized)) ? 3 : Infinity;
 		return { formula, score };
 	}).filter(({ score }) => Number.isFinite(score));
 	return results.sort((a, b) => a.score - b.score).map(({ formula }) => formula);

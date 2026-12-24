@@ -1,5 +1,5 @@
 import rawFormulas from "./data/formulas.json";
-import { isDirectStatisticsQuery, statisticsMatches, STATISTICS_FORMULAS } from "./statistics-formulas";
+import { cleanFormulaQuery, isDirectStatisticsQuery, statisticsMatches, STATISTICS_FORMULAS } from "./statistics-formulas";
 
 export interface FormulaEntry {
 	id: string;
@@ -17,12 +17,12 @@ const FORMULAS: readonly FormulaEntry[] = [
 ];
 
 export function searchOfflineFormulas(query: string, limit = 15): FormulaEntry[] {
-	const clean = query.trim().toLowerCase();
+	const clean = cleanFormulaQuery(query).normalize("NFKD").toLowerCase();
 	if (!clean) {
 		return FORMULAS.slice(0, limit);
 	}
 	const statsRank = new Map((isDirectStatisticsQuery(query) ? statisticsMatches(query) : []).map(({ id }, index) => [id, index]));
-	const terms = clean.split(/\s+/).filter(Boolean);
+	const terms = clean.replace(/[\u0300-\u036f]/g, "").split(/[^a-z0-9]+/).filter(Boolean);
 	const scored: { entry: FormulaEntry; score: number }[] = [];
 
 	for (const entry of FORMULAS) {
@@ -35,7 +35,7 @@ export function searchOfflineFormulas(query: string, limit = 15): FormulaEntry[]
 
 		const rank = statsRank.get(entry.id);
 		if (rank !== undefined) {
-			scored.push({ entry, score: 500 - rank });
+			scored.push({ entry, score: 1000 - rank });
 			continue;
 		}
 		let score = 0;

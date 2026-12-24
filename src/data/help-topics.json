@@ -50,8 +50,8 @@
 		"basic": true,
 		"kind": "topic",
 		"title": "Insert from offline formula library",
-		"answer": "Search built-in formulas across Algebra, Calculus, Linear Algebra, Statistics, Physics, Chemistry, and ML — zero network required.",
-		"keywords": "find search library template equation physics calculus",
+		"answer": "Type /formula followed by a name in a note, or open Find a formula, to search built-in templates including CFA Quant, algebra, statistics, calculus, physics and more. Inside a visual equation, type a backslash and the formula name.",
+		"keywords": "find search library template equation physics calculus cfa quant paired t regression slash",
 		"action": "find-formula",
 		"actionText": "Find a formula"
 	},
