@@ -19,6 +19,8 @@ export const STATISTICS_FORMULAS: readonly StatsFormula[] = [
 	entry("xbar", "x̄ (lowercase x-bar)", raw`\bar{x}`, "Sample mean symbol for lowercase x.", ["barx", "lowercasexbar"]),
 	entry("capitalxbar", "X̄ (uppercase X-bar)", raw`\bar{X}`, "Capital X with a bar.", ["Xbar", "uppercasexbar"]),
 	entry("ybar", "ȳ (lowercase y-bar)", raw`\bar{y}`, "Sample mean symbol for lowercase y.", ["bary", "lowercaseybar"]),
+	symbol("yhat", "ŷ (predicted y, y-hat)", raw`\hat{y}`, "Predicted or fitted value of lowercase y; different from the sample mean ȳ.", ["haty", "predictedy", "fittedy", "lowercaseyhat", "ywithhat"]),
+	symbol("capitalyhat", "Ŷ (predicted Y, uppercase Y-hat)", raw`\hat{Y}`, "Predicted or fitted value of uppercase Y; different from the sample mean Ȳ.", ["Yhat", "uppercaseyhat", "capitalhaty"]),
 	entry("capitalybar", "Ȳ (uppercase Y-bar)", raw`\bar{Y}`, "Capital Y with a bar.", ["Ybar", "uppercaseybar"]),
 	entry("notequal", "≠ (not equal to)", raw`\neq`, "A relation showing two values are not equal.", ["neq", "ne", "notequalto", "unequal"]),
 	entry("weightedmean", "Weighted mean", raw`\bar x_w=\frac{\sum_{i=1}^n w_i x_i}{\sum_{i=1}^n w_i}`, "The weights need not sum to one. Their sum must be nonzero."),
@@ -323,6 +325,8 @@ const normalize = (value: string): string => value.normalize("NFKD").toLowerCase
 function lookupKey(query: string): string {
 	const literal = cleanFormulaQuery(query);
 	if (literal === "Xbar" || literal === "X̄") return "capitalxbar";
+	if (literal === "Yhat" || literal === "Ŷ" || literal === "Ŷ" || /^hat\s*\{\s*Y\s*\}$/.test(literal)) return "capitalyhat";
+	if (literal === "ŷ" || literal === "ŷ" || /^hat\s*\{\s*y\s*\}$/.test(literal)) return "yhat";
 	if (literal === "Ybar" || literal === "Ȳ" || literal === "Ȳ") return "capitalybar";
 	if (literal === "!") return "factorialsymbol";
 	if (literal === "n!") return "factorial";

@@ -1,3 +1,4 @@
+import { insertPredictedY } from "./predicted-y";
 import type { MathfieldElement } from "mathlive";
 import { App, type Editor, type EditorPosition, type KeymapEventHandler, Menu, Modal, Platform, Scope, setIcon } from "obsidian";
 import { type EquationAlign, readAlignment, withAlignment } from "./equation-align";
@@ -227,6 +228,17 @@ export class MathPadEditorModal extends Modal {
 
 		addTool("Draw formula", "pencil-line", () => this.openDrawPad());
 		addTool("Find formula", "search", () => this.openFormulaLibrary());
+		const predictedY = group.createEl("button", {
+			cls: "mathpad-action-btn",
+			text: "ŷ predicted y",
+			attr: { type: "button", "aria-label": "Insert predicted y (y-hat)" },
+		});
+		predictedY.addEventListener("mousedown", (event) => event.preventDefault());
+		predictedY.addEventListener("click", () => {
+			if (!this.mfe?.isConnected) return;
+			insertPredictedY(this.mfe);
+			this.updateResult(this.mfe.value);
+		});
 		if (this.widgetTarget) addTool("Delete equation", "trash-2", () => { this.renderedResult = ""; this.close(); });
 		const crossOut = (bothSides: boolean) => {
 			if (!this.mfe) {

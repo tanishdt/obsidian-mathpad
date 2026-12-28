@@ -315,7 +315,7 @@ body.mathpad-block-widgets-active .markdown-source-view.mod-cm6 .cm-editor .math
 }
 
 .mathpad-cm-wrapper:not(.inline) .mathpad-field {
-	padding-right: 205px;
+	padding-right: 233px;
 }
 
 /* Equation alignment inside the editing box (centered unless a marker says otherwise) */

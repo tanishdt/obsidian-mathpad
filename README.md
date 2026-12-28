@@ -241,7 +241,8 @@ MathPad offers three ways to insert a formula:
 
 - **Inside a visual equation:** type `\` then a statistics or probability name. `\standard deviation` shows population (divide by N) first and then sample (divide by n−1). `\correlation` shows sample and population Pearson first. Try `\probability`, `\conditional probability`, `\at least one`, `\binomial`, `\odds`, `\Bayes` or `\expected payoff`. Spaces and hyphens work in formula names.
 - **In a note:** type `/formula` to open the full offline library, or type `/formula paired differences` (or another query) and select a result to insert it directly.
-- **In the offline library:** use **MathPad: Find a formula** for all **509** templates and symbols: the **210 existing probability, statistics, and combinatorics entries**, **202 new CFA Quant additions** covering the learning modules (see [CFA Quant index](docs/CFA-Quant-formulas.md)), and **97** additional formulas from algebra through machine learning. This is also where you can read the assumptions associated with each formula.
+- **Predicted y (ŷ):** click the ŷ button on the equation toolbar, search `y hat`, `y-hat`, `ŷ` or `predicted y` in the formula library, or type `\yhat` inside an equation. The sample mean `\ybar` (ȳ) remains a separate symbol.
+- **In the offline library:** use **MathPad: Find a formula** for all **511** templates and symbols: the **212 existing probability, statistics, and combinatorics entries**, **202 new CFA Quant additions** covering the learning modules (see [CFA Quant index](docs/CFA-Quant-formulas.md)), and **97** additional formulas from algebra through machine learning. This is also where you can read the assumptions associated with each formula.
 
 Open a group below to see every formula and its copyable LaTeX. In the statistics tables, the second column contains the exact command and aliases. More natural names and prefixes also work.
 

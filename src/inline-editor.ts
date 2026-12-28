@@ -1,3 +1,4 @@
+import { insertPredictedY } from "./predicted-y";
 import { observeMathfieldValue } from "./mathfield-value";
 import type { Text } from "@codemirror/state";
 import {
@@ -258,6 +259,19 @@ class MathPadInlineWidget extends WidgetType {
 				refocus();
 				return true;
 			});
+		});
+		const predictedY = buttons.createEl("button", {
+			cls: "mathpad-widget-button clickable-icon",
+			text: "ŷ",
+			attr: { type: "button", "aria-label": "Insert predicted y (y-hat)", title: "Insert predicted y (y-hat)" },
+		});
+		predictedY.addEventListener("mousedown", (event) => event.preventDefault());
+		predictedY.addEventListener("click", (event) => {
+			event.preventDefault();
+			event.stopPropagation();
+			if (!mfe.isConnected || view.state.readOnly) return;
+			insertPredictedY(mfe);
+			dispatchChange(mfe.value);
 		});
 		const crossOut = (bothSides: boolean) => {
 			const outcome = cancelTerm(mfe, bothSides);
