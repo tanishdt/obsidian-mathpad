@@ -1,6 +1,6 @@
 # CFA Level I Quantitative Methods formula templates
 
-MathPad includes 202 dedicated CFA Quant additions (in addition to the original statistics, probability, and other math entries). These are mathematical equation templates, not calculators or a replacement for your study material. No account, download or setup is required. Use `/formula <query>` in a note, a backslash followed by a name in a visual equation, or **MathPad: Find a formula**. Examples: `/formula paired t`, `/formula regression ANOVA`, `\\pairedstdev`, `\\lefttailz`, `\\predictioninterval`. Existing /equation conversion and ordinary fraction input are unchanged.
+MathPad includes 223 dedicated CFA Quant additions (in addition to the original statistics, probability, and other math entries). These are mathematical equation templates, not calculators or a replacement for your study material. No account, download or setup is required. Use `/formula <query>` in a note, a backslash followed by a name in a visual equation, or **MathPad: Find a formula**. Examples: `/formula paired t`, `/formula regression ANOVA`, `\\pairedstdev`, `\\lefttailz`, `\\predictioninterval`. Existing /equation conversion and ordinary fraction input are unchanged.
 
 The coverage was cross-checked to the 2027 Level I Quantitative Methods learning modules. Formulas use conventional mathematical notation and concise independent explanations, not curriculum prose or worked examples. Some variants (e.g. Welch inference, proportion tests, supplemental diagnostics) are complementary, rather than essential exam requirements. The introductory financial data science and appendix topics include conceptual discussion and tables; they are not all additional equations. Use the candidate curriculum for definitions, detailed assumptions, learning tasks and examples.
 
@@ -268,3 +268,49 @@ The coverage was cross-checked to the 2027 Level I Quantitative Methods learning
 | Variance of prediction error for new observation | `\regressionforecastvariance` | Simple linear regression with intercept; denominator equals Σ(X_i−X̄)². |
 | Correlation from regression R-squared | `\regressioncorrelationfromrsquared` | Simple OLS with intercept; nonconstant X and Y. |
 | Excess returns as regression inputs | `\excessreturnsregressioninputs` | Regress stock excess return on market excess return to estimate slope beta and intercept. |
+
+## 2027 Module 10 regression coverage audit
+
+Source: CFA Institute, 2027 Level I Quantitative Methods, Learning Module 10, *Applications of Simple Linear Regression in Finance*, printed pages 509–572 (PDF pages 519–582 in the audited edition). The equation numbers below are curriculum cross-references. Templates contain mathematical expressions and independently written explanations, not copied prose or worked case studies.
+
+| Numbered equation | Printed page | MathPad query |
+|---|---:|---|
+| 1: Population model / fitted equation | 515 | `simplelinearregressionmodel` |
+| 2: Fitted residual | 517 | `cfaregressionresidual` |
+| 3: SSE (expanded) | 518 | `cfaregressionsse` |
+| 4: Slope estimate | 518 | `cfaregressionslope` |
+| 5: Intercept estimate | 518 | `cfaregressionintercept` |
+| 6: Residual sum zero | 518 | `regressionresidualsumzero` |
+| 7: Absolute residual | 520 | `regressionabsoluteerror` |
+| 8: Constant error variance | 526 | `regressionhomoscedasticity` |
+| 9: R² explained / total | 533 | `regressionrsquaredss` |
+| 10: R² and Pearson r² | 533 | `coefficientofdeterminationpearson` |
+| 11: Slope null and alternative | 533 | `regressionslopehypotheses` |
+| 12: MSR | 533 | `regressionmsr` |
+| 13: MSE | 534 | `regressionmse` |
+| 14: F statistic | 534 | `regressionfstatistic` |
+| 15: Standard error of estimate | 535 | `regressionseestnote` |
+| 16: Slope t statistic | 536 | `regressionslopett` |
+| 17: Slope standard error | 536 | `cfaregressionslopese` |
+| 18: Intercept t statistic | 536 | `regressionintercepttt` |
+| 19: Intercept standard error | 536 | `regressioninterceptse` |
+| 20: Point forecast | 540 | `regressionforecasthat` |
+| 21: Prediction-error variance | 540 | `regressionforecastvariance` |
+| 22: Forecast standard error | 540 | `regressionforecastse` |
+| 23: Individual prediction interval | 541 | `regressionpredictioninterval` |
+| 24: Log-linear | 544 | `loglinregression` |
+| 25: Linear-log | 546 | `linlogregression` |
+| 26: Log-log | 546 | `loglogregression` |
+| 27: CAPM expected return | 556 | `capmreturn` |
+| 28: CAPM expected excess return | 557 | `capmexpectedexcess` |
+| 29: Empirical CAPM regression inputs/model | 557 | `excessreturnsregressioninputs` |
+
+Also included: the ANOVA degrees of freedom, regression coefficient confidence interval, mean-response interval (distinct from an individual prediction interval), error independence, normality, nonconstant variance and serial correlation, exact log-model effects, log-response back-transformation, raw versus excess-return market model, and standalone regression symbols. Search `regression coefficients`, `regression ANOVA`, `regression inference`, `regression assumptions`, `regression diagnostics`, `regression prediction`, `regression functional forms` or `regression symbols`.
+
+### Original example checks
+
+**ANOVA:** suppose n=12, SSE=20, and SSR=80. SST=100, regression df=1, error df=10, total df=11. MSR=80, MSE=2, F=40, R²=0.8 and residual standard error is √2≈1.414. That F statistic equals the squared slope t statistic for a zero-slope test.
+
+**Prediction interval:** for n=10, forecast 15 at the predictor sample mean, residual standard error 2 and a supplied two-sided critical t of 2.306, the forecast standard error is 2√1.1≈2.098. Prediction interval ≈[10.163,19.837]. The mean-response standard error is 2/√10≈0.632 and its confidence interval is narrower, ≈[13.542,16.458].
+
+**Functional form:** with a log-linear slope 0.2, a one-unit change in X implies a 22.14% exact fitted change in Y; the linear approximation is 20%. With linear-log slope 8, a 1% increase in X changes fitted Y by 8 ln(1.01)≈0.0796 units. With log-log slope 0.5, a 10% increase in X gives √1.10−1≈4.88% change in fitted Y. Exponentiating a fitted log response does not generally produce the arithmetic conditional mean without a bias adjustment.
