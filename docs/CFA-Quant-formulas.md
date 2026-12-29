@@ -257,9 +257,9 @@ The coverage was cross-checked to the 2027 Level I Quantitative Methods learning
 | Standard error of forecast (s_f) | `\regressionforecastse` | Square root of forecast error variance; multiply by critical t for the prediction interval. SEE = residual standard error. |
 | Confidence interval for regression mean response | `\regressionmeaninterval` | Confidence interval for conditional mean at X_f. |
 | Prediction interval for a future individual outcome | `\regressionpredictioninterval` | Uses forecast SE with the additional observation-noise term; not mean confidence interval. |
-| Log-linear regression (semi-log) | `\loglinregression` | One-unit increase in X implies exact proportional change e^{b₁}−1 in fitted Y; approximately b₁. |
-| Linear-log regression (semi-log) | `\linlogregression` | A 1% increase in X implies ΔY≈0.01b₁ units. |
-| Log-log regression (elasticity) | `\loglogregression` | Slope is elasticity of Y with respect to X. |
+| Log-linear model (log Y, linear X) | `\loglinregression` | Y>0; a 1-unit increase in X changes fitted Y by approximately 100b₁%, exactly 100(e^{b₁}−1)%. |
+| Lin-log model (linear Y, log X) | `\linlogregression` | X>0; a 1% increase in X changes fitted Y by approximately 0.01b₁ units, exactly b₁ ln(1.01). |
+| Log-log model (log Y, log X) | `\loglogregression` | X,Y>0; a 1% increase in X changes fitted Y by approximately b₁%. The slope is elasticity. |
 | Exact percent change in log-linear model | `\loglinearexactchange` | Exact fitted proportional change for ΔX; log transformation requires positive Y. |
 | Simple regression slope F and t relation | `\regressioncorrelationf` | Simple OLS with intercept, null slope zero; F has 1 and n−2 degrees of freedom. |
 | Absolute fitted residual | `\regressionabsoluteerror` | Absolute distance from each observed outcome to its fitted value. |

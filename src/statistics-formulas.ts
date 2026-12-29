@@ -249,6 +249,15 @@ export const STATISTICS_COMMANDS: ReadonlyMap<string, string> = new Map(
 	STATISTICS_FORMULAS.filter(({ id }) => id !== "squareroot").flatMap(({ command, aliases, latex }) => [command, ...aliases].map((key) => [key, latex] as const)),
 );
 
+/** Keep explanations for closely related templates visible even in compact pickers. */
+const explanatoryFormulaIds = new Set([
+	"regressionforecastvariance", "regressionforecastse",
+	"loglinregression", "linlogregression", "loglogregression",
+]);
+export function hasFormulaPickerDescription(id: string): boolean {
+	return explanatoryFormulaIds.has(id);
+}
+
 /** Generic terms show the meaningful variants before less direct text matches. */
 const formulaGroups: Readonly<Record<string, readonly string[]>> = {
 	atop: ["stack"],
@@ -326,6 +335,8 @@ const formulaGroups: Readonly<Record<string, readonly string[]>> = {
 	seeregressionprediction: ["regressionforecastvariance", "regressionforecastse", "regressionpredictioninterval", "standarderrorestimate"],
 	standarderrorofforecast: ["regressionforecastse", "regressionforecastvariance"],
 	forecasterrorvariance: ["regressionforecastvariance", "regressionforecastse"],
+	logmodels: ["loglinregression", "linlogregression", "loglogregression"],
+	regressionlogmodels: ["loglinregression", "linlogregression", "loglogregression"],
 	regressionfunctionalforms: ["loglinregression", "linlogregression", "loglogregression", "loglinearexactchange", "linlogexactchange", "loglogexactchange", "regressionbacktransform"],
 	regressionanova: ["regressiondecomposition", "regressionfstatistic", "regressionmsr", "regressionmse", "regressionssr", "residualsumofsquares", "totalsumofsquares", "regressionanovadf", "regressionslopehypotheses", "regressionfrsquared", "cfaregressionsse"],
 	r2: ["rsquared", "regressionrsquaredss", "coefficientofdeterminationpearson", "adjustedrsquared"],

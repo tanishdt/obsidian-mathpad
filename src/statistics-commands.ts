@@ -3,7 +3,7 @@ import { finishRenderMath, loadMathJax, renderMath } from "obsidian";
 import { INFINITY_LATEX, matchesInfinityCommand } from "./mathjax-compat";
 import { STACK_EDITABLE } from "./stack-template";
 import { suggestionPortal } from "./suggestion-portal";
-import { isDirectStatisticsQuery, statisticsMatches } from "./statistics-formulas";
+import { hasFormulaPickerDescription, isDirectStatisticsQuery, statisticsMatches } from "./statistics-formulas";
 
 const infinityChoice = { id: "infinity", name: "Infinity", latex: INFINITY_LATEX };
 
@@ -125,7 +125,7 @@ export function attachStatisticsCommands(field: MathfieldElement): WeakSet<Keybo
 			}
 			const preview = button.createSpan({ cls: "mathpad-statistics-preview", text: formula.latex });
 			previews.push({ el: preview, latex: formula.latex });
-			if ((formula.id === "regressionforecastvariance" || formula.id === "regressionforecastse") && formula.description) {
+			if (hasFormulaPickerDescription(formula.id) && formula.description) {
 				button.createSpan({ cls: "mathpad-statistics-description", text: formula.description });
 			}
 			button.addEventListener("click", () => choose(formula.latex, formula.id));

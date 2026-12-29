@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { validateLatex, convertLatexToMarkup } from "mathlive/ssr";
-import { STATISTICS_FORMULAS, statisticsMatches } from "../src/statistics-formulas";
+import { hasFormulaPickerDescription, STATISTICS_FORMULAS, statisticsMatches } from "../src/statistics-formulas";
 import { searchOfflineFormulas } from "../src/formula-search";
 import { formulaSlashSuggestions, insertFormulaSlash } from "../src/formula-slash";
 import { toMathJaxLatex } from "../src/mathjax-compat";
@@ -121,4 +121,41 @@ test("forecast error variance and standard error use explicit SEE notation, dist
 	assert.ok(Math.abs(varError - 6.4) < 1e-12);
 	assert.ok(Math.abs(seForecast ** 2 - varError) < 1e-12);
 	assert.ok(Math.abs(seForecast - Math.sqrt(varError)) < 1e-12);
+});
+
+test("all three log regression models have discoverable English names and unique editable equations", () => {
+	const forms = [
+		{ id: "loglinregression", latex: String.raw`\ln Y=b_0+b_1X+\epsilon`, name: "Log-linear model (log Y, linear X)", aliases: ["log-linear model", "log linear", "log-lin model", "log-linear regression", "Log-linear regression (semi-log)", "loglinregression"], meaning: /1-unit increase in X changes fitted Y by approximately 100b₁%/ },
+		{ id: "linlogregression", latex: String.raw`Y=b_0+b_1\ln X+\epsilon`, name: "Lin-log model (linear Y, log X)", aliases: ["lin-log model", "lin log", "linear-log model", "linear-log regression", "Linear-log regression (semi-log)", "linlogregression"], meaning: /1% increase in X changes fitted Y by approximately 0.01b₁ units/ },
+		{ id: "loglogregression", latex: String.raw`\ln Y=b_0+b_1\ln X+\epsilon`, name: "Log-log model (log Y, log X)", aliases: ["log-log model", "log log", "log-log regression", "elasticity regression", "Log-log regression (elasticity)", "loglogregression"], meaning: /1% increase in X changes fitted Y by approximately b₁%/ },
+	];
+	for (const form of forms) {
+		const entries = STATISTICS_FORMULAS.filter(({ id }) => id === form.id);
+		assert.equal(entries.length, 1);
+		const entry = entries[0];
+		assert.equal(entry.latex, form.latex);
+		assert.equal(entry.name, form.name);
+		assert.match(entry.description, form.meaning);
+		assert.ok(hasFormulaPickerDescription(entry.id));
+		for (const alias of form.aliases) {
+			assert.equal(statisticsMatches(alias)[0]?.id, entry.id, alias);
+			assert.equal(searchOfflineFormulas(alias)[0]?.id, entry.id, alias);
+			assert.equal(formulaSlashSuggestions("formula " + alias)[0]?.id, entry.id, alias);
+		}
+		assert.deepEqual(validateLatex(entry.latex), []);
+		assert.ok(convertLatexToMarkup(entry.latex).includes("ML__"));
+		assert.equal(toMathJaxLatex("\\" + entry.command), entry.latex);
+	}
+	for (const alias of ["log models", "regression log models", "regression functional forms"]) {
+		const ids = forms.map(({ id }) => id);
+		assert.deepEqual(statisticsMatches(alias).slice(0, 3).map(({ id }) => id), ids);
+		assert.deepEqual(formulaSlashSuggestions("formula " + alias).slice(0, 3).map(({ id }) => id), ids);
+	}
+	assert.equal(toMathJaxLatex(String.raw`\ln X+\log Y`), String.raw`\ln X+\log Y`);
+	assert.equal(toMathJaxLatex(String.raw`\loglinearmodel`), forms[0].latex);
+	assert.equal(toMathJaxLatex(String.raw`\linlogmodel`), forms[1].latex);
+	assert.equal(toMathJaxLatex(String.raw`\loglogmodel`), forms[2].latex);
+	assert.ok(hasFormulaPickerDescription("regressionforecastvariance"));
+	assert.ok(hasFormulaPickerDescription("regressionforecastse"));
+	assert.equal(hasFormulaPickerDescription("yhat"), false);
 });

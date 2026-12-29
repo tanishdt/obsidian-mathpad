@@ -12,6 +12,7 @@ import { maskCodeRegions } from "./math-parsing";
 import { focusNewField } from "./equation-focus";
 import { EditorView } from "@codemirror/view";
 import { FormulaLibraryModal } from "./formula-library";
+import { hasFormulaPickerDescription } from "./statistics-formulas";
 import { formulaSlashSuggestions, insertFormulaSlash, isFormulaSlashQuery, matchFormulaSlash } from "./formula-slash";
 
 import { BINOMIAL_SLASH_NAME, insertBinomialSlash, matchBinomialSlash } from "./binomial-coefficient";
@@ -145,7 +146,7 @@ export class EquationSuggest extends EditorSuggest<Entry> {
 	getSuggestions(context: EditorSuggestContext): Entry[] {
 		if (context.query === BINOMIAL_SLASH_NAME) return this.yieldBinomialSlash() ? [] : [binomialEntry];
 		if (isFormulaSlashQuery(context.query)) {
-			const results: FormulaResult[] = formulaSlashSuggestions(context.query).map((entry) => ({ mode: "formula-result", name: entry.name, hint: entry.id === "regressionforecastvariance" || entry.id === "regressionforecastse" ? entry.description : entry.topic, latex: entry.latex }));
+			const results: FormulaResult[] = formulaSlashSuggestions(context.query).map((entry) => ({ mode: "formula-result", name: entry.name, hint: hasFormulaPickerDescription(entry.id) ? entry.description : entry.topic, latex: entry.latex }));
 			return [...results, formulaEntry];
 		}
 		return EQUATION_COMMANDS.filter((command) => command.name.startsWith(context.query));
