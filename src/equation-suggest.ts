@@ -145,7 +145,7 @@ export class EquationSuggest extends EditorSuggest<Entry> {
 	getSuggestions(context: EditorSuggestContext): Entry[] {
 		if (context.query === BINOMIAL_SLASH_NAME) return this.yieldBinomialSlash() ? [] : [binomialEntry];
 		if (isFormulaSlashQuery(context.query)) {
-			const results: FormulaResult[] = formulaSlashSuggestions(context.query).map((entry) => ({ mode: "formula-result", name: entry.name, hint: entry.topic, latex: entry.latex }));
+			const results: FormulaResult[] = formulaSlashSuggestions(context.query).map((entry) => ({ mode: "formula-result", name: entry.name, hint: entry.id === "regressionforecastvariance" || entry.id === "regressionforecastse" ? entry.description : entry.topic, latex: entry.latex }));
 			return [...results, formulaEntry];
 		}
 		return EQUATION_COMMANDS.filter((command) => command.name.startsWith(context.query));

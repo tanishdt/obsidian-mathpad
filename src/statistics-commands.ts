@@ -13,7 +13,7 @@ export function attachStatisticsCommands(field: MathfieldElement): WeakSet<Keybo
 	const owner = () => field.ownerDocument;
 	const isFocused = () => field.matches(":focus-within") || owner().activeElement === field;
 	let panel: HTMLElement | undefined;
-	let choices: { id: string; name: string; latex: string }[] = [];
+	let choices: { id: string; name: string; latex: string; description?: string }[] = [];
 	let index = 0;
 	let lastQuery: string | undefined;
 	let unwatch: (() => void) | undefined;
@@ -125,6 +125,9 @@ export function attachStatisticsCommands(field: MathfieldElement): WeakSet<Keybo
 			}
 			const preview = button.createSpan({ cls: "mathpad-statistics-preview", text: formula.latex });
 			previews.push({ el: preview, latex: formula.latex });
+			if ((formula.id === "regressionforecastvariance" || formula.id === "regressionforecastse") && formula.description) {
+				button.createSpan({ cls: "mathpad-statistics-description", text: formula.description });
+			}
 			button.addEventListener("click", () => choose(formula.latex, formula.id));
 		}
 		mathJax ??= loadMathJax();

@@ -254,7 +254,7 @@ The coverage was cross-checked to the 2027 Level I Quantitative Methods learning
 | Regression intercept t statistic | `\regressionintercepttt` | Test a hypothesized intercept in simple linear regression. |
 | Confidence interval for regression coefficient | `\regressioncoeffinterval` | Simple regression, classical assumptions; j=0 or 1. |
 | Standard error for fitted conditional mean | `\regressionmeanse` | Uncertainty of conditional mean prediction, not a new observation. |
-| Standard error of prediction for new observation | `\regressionforecastse` | Includes new observation noise (the additional 1) under classical model. |
+| Standard error of forecast (s_f) | `\regressionforecastse` | Square root of forecast error variance; multiply by critical t for the prediction interval. SEE = residual standard error. |
 | Confidence interval for regression mean response | `\regressionmeaninterval` | Confidence interval for conditional mean at X_f. |
 | Prediction interval for a future individual outcome | `\regressionpredictioninterval` | Uses forecast SE with the additional observation-noise term; not mean confidence interval. |
 | Log-linear regression (semi-log) | `\loglinregression` | One-unit increase in X implies exact proportional change e^{b₁}−1 in fitted Y; approximately b₁. |
@@ -265,7 +265,7 @@ The coverage was cross-checked to the 2027 Level I Quantitative Methods learning
 | Absolute fitted residual | `\regressionabsoluteerror` | Absolute distance from each observed outcome to its fitted value. |
 | Sum of OLS residuals with an intercept | `\regressionresidualsumzero` | Algebraic OLS identity when the model includes an intercept. |
 | Homoskedastic regression errors | `\regressionhomoscedasticity` | Conditional mean zero and constant conditional variance under classical assumptions. |
-| Variance of prediction error for new observation | `\regressionforecastvariance` | Simple linear regression with intercept; denominator equals Σ(X_i−X̄)². |
+| Forecast error variance (s_f²) | `\regressionforecastvariance` | Squared forecast uncertainty; take the square root to get s_f. Uses the sum of squared predictor deviations. |
 | Correlation from regression R-squared | `\regressioncorrelationfromrsquared` | Simple OLS with intercept; nonconstant X and Y. |
 | Excess returns as regression inputs | `\excessreturnsregressioninputs` | Regress stock excess return on market excess return to estimate slope beta and intercept. |
 
@@ -306,6 +306,14 @@ Source: CFA Institute, 2027 Level I Quantitative Methods, Learning Module 10, *A
 | 29: Empirical CAPM regression inputs/model | 557 | `excessreturnsregressioninputs` |
 
 Also included: the ANOVA degrees of freedom, regression coefficient confidence interval, mean-response interval (distinct from an individual prediction interval), error independence, normality, nonconstant variance and serial correlation, exact log-model effects, log-response back-transformation, raw versus excess-return market model, and standalone regression symbols. Search `regression coefficients`, `regression ANOVA`, `regression inference`, `regression assumptions`, `regression diagnostics`, `regression prediction`, `regression functional forms` or `regression symbols`.
+
+### Forecast error variance versus standard error
+
+Search `forecast error variance`, `standard error of forecast`, `sf`, `sf squared`, or `SEE regression prediction` in the formula picker. In an equation, `\regressionforecastvariance` and `\regressionforecastse` retain their existing shortcuts.
+
+- Forecast error variance: $s_f^2=\mathrm{SEE}^2\left[1+\frac{1}{n}+\frac{(X_0-\bar X)^2}{\sum_{i=1}^n(X_i-\bar X)^2}\right]$. The left side is squared.
+- Standard error of forecast: $s_f=\mathrm{SEE}\sqrt{1+\frac{1}{n}+\frac{(X_0-\bar X)^2}{\sum_{i=1}^n(X_i-\bar X)^2}}$. This is the square root of the forecast error variance and the quantity multiplied by the critical t for an individual prediction interval.
+- SEE is the residual standard error (s_e), X₀ is the new predictor value, and the sum is over the n observed predictors. The additional one is the new observation's uncertainty; omit it only when estimating the conditional mean, not an actual individual response.
 
 ### Original example checks
 

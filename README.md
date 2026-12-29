@@ -4,9 +4,11 @@
 
 ## Latest release
 
-[1.3.18](https://github.com/tanishdt/obsidian-mathpad/releases/tag/1.3.18)
+[1.3.19](https://github.com/tanishdt/obsidian-mathpad/releases/tag/1.3.19)
 
-**Regression and forecasting.** The offline library now contains 543 entries, including 21 additional formulas and 11 standalone symbols after an audit of all 29 numbered equations in the 2027 CFA Quant regression module. Open **MathPad: Find a formula** and search `regression ANOVA`, `regression inference`, or `regression prediction`; inside an equation, try `\regressionforecastse` or `\regressionpredictioninterval`. The [regression coverage map and original examples](docs/CFA-Quant-formulas.md#2027-module-10-regression-coverage-audit) distinguish the individual prediction interval from the mean-response confidence interval. Existing shortcuts remain available.
+**Forecast error variance and standard error.** The two existing regression entries now use the explicit SEE convention and the actual sum of squared predictor deviations. Search **Forecast error variance (s_f²)** or **Standard error of forecast (s_f)**; shortcuts include `sf`, `sf squared`, `SEE regression prediction`, and `\\forecasterrorvariance`. Both equation autocomplete and the /formula picker explain the difference before insertion. Existing formula command IDs and aliases are preserved; no duplicate templates or changes to existing notes.
+
+Previous [1.3.18](https://github.com/tanishdt/obsidian-mathpad/releases/tag/1.3.18): **Regression and forecasting.** The offline library now contains 543 entries, including 21 additional formulas and 11 standalone symbols after an audit of all 29 numbered equations in the 2027 CFA Quant regression module. Open **MathPad: Find a formula** and search `regression ANOVA`, `regression inference`, or `regression prediction`; inside an equation, try `\regressionforecastse` or `\regressionpredictioninterval`. The [regression coverage map and original examples](docs/CFA-Quant-formulas.md#2027-module-10-regression-coverage-audit) distinguish the individual prediction interval from the mean-response confidence interval. Existing shortcuts remain available.
 
 Also includes [1.3.17](https://github.com/tanishdt/obsidian-mathpad/releases/tag/1.3.17): insert standalone predicted y (ŷ) using the equation toolbar button or `\yhat` without replacing the rest of your expression. The separate sample mean symbol ȳ (`\ybar`) is unchanged. Automated and MathLive insertion checks passed; native Obsidian testing remains pending.
 

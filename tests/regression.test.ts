@@ -71,3 +71,54 @@ test("forecast noise, CAPM distinction and original numerical check examples",()
 	assert.ok(Math.abs(8*Math.log(1.01)-.0796)<.0001);
 	assert.ok(Math.abs((Math.sqrt(1.1)-1)*100-4.88)<.01);
 });
+
+test("forecast error variance and standard error use explicit SEE notation, distinct units and discoverable insertion labels", () => {
+	const variance = STATISTICS_FORMULAS.find(({ id }) => id === "regressionforecastvariance");
+	const standard = STATISTICS_FORMULAS.find(({ id }) => id === "regressionforecastse");
+	assert.ok(variance && standard);
+	assert.equal(variance.name, "Forecast error variance (s_f²)");
+	assert.equal(standard.name, "Standard error of forecast (s_f)");
+	assert.equal(variance.latex, String.raw`s_f^2=\mathrm{SEE}^2\left[1+\frac1n+\frac{(X_0-\bar X)^2}{\sum_{i=1}^{n}(X_i-\bar X)^2}\right]`);
+	assert.equal(standard.latex, String.raw`s_f=\mathrm{SEE}\sqrt{1+\frac1n+\frac{(X_0-\bar X)^2}{\sum_{i=1}^{n}(X_i-\bar X)^2}}`);
+	assert.match(variance.description, /Squared forecast error uncertainty/);
+	assert.match(standard.description, /Square root of forecast error variance; multiply by critical t/);
+	assert.equal(STATISTICS_FORMULAS.filter(({ id }) => id === variance.id || id === standard.id).length, 2);
+	const expected = {
+		"forecast error variance": variance.id,
+		"standard error of forecast": standard.id,
+		"sf": standard.id,
+		"s_f": standard.id,
+		"sf squared": variance.id,
+		"s_f²": variance.id,
+		"sf2": variance.id,
+		"SEE regression prediction": variance.id,
+		"forecast standard error": standard.id,
+		"prediction standard error": standard.id,
+		"forecastvariance": variance.id,
+		"predictionvariance": variance.id,
+	};
+	for (const [query, id] of Object.entries(expected)) {
+		assert.equal(statisticsMatches(query)[0]?.id, id, query);
+		assert.equal(searchOfflineFormulas(query)[0]?.id, id, query);
+		assert.equal(formulaSlashSuggestions("formula " + query)[0]?.id, id, query);
+	}
+	for (const id of [variance.id, standard.id]) {
+		const formula = STATISTICS_FORMULAS.find((entry) => entry.id === id);
+		assert.ok(formula);
+		assert.deepEqual(validateLatex(formula.latex), []);
+		assert.ok(convertLatexToMarkup(formula.latex).includes("ML__"));
+		assert.equal(toMathJaxLatex("\\" + formula.command), formula.latex);
+		assert.ok(statisticsMatches("SEE regression prediction").some((entry) => entry.id === id));
+	}
+	// Do not rewrite the legacy native TeX sans-serif font switch when rendering saved equations.
+	assert.equal(toMathJaxLatex(String.raw`{\sf ABC}`), String.raw`{\sf ABC}`);
+	assert.equal(toMathJaxLatex(String.raw`\sfsymbol`), "s_f");
+	assert.equal(toMathJaxLatex(String.raw`\Yhat`), String.raw`\hat{Y}`);
+	const n = 5, x0 = 8, xBar = 4, sxx = 40, see = 2;
+	const leverage = 1 + 1 / n + (x0 - xBar) ** 2 / sxx;
+	const varError = see ** 2 * leverage;
+	const seForecast = see * Math.sqrt(leverage);
+	assert.ok(Math.abs(varError - 6.4) < 1e-12);
+	assert.ok(Math.abs(seForecast ** 2 - varError) < 1e-12);
+	assert.ok(Math.abs(seForecast - Math.sqrt(varError)) < 1e-12);
+});
