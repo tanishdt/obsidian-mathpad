@@ -4,7 +4,13 @@
 
 ## Latest release
 
-[1.3.16](https://github.com/tanishdt/obsidian-mathpad/releases/tag/1.3.16)
+[1.3.18](https://github.com/tanishdt/obsidian-mathpad/releases/tag/1.3.18)
+
+**Regression and forecasting.** The offline library now contains 543 entries, including 21 additional formulas and 11 standalone symbols after an audit of all 29 numbered equations in the 2027 CFA Quant regression module. Open **MathPad: Find a formula** and search `regression ANOVA`, `regression inference`, or `regression prediction`; inside an equation, try `\regressionforecastse` or `\regressionpredictioninterval`. The [regression coverage map and original examples](docs/CFA-Quant-formulas.md#2027-module-10-regression-coverage-audit) distinguish the individual prediction interval from the mean-response confidence interval. Existing shortcuts remain available.
+
+Also includes [1.3.17](https://github.com/tanishdt/obsidian-mathpad/releases/tag/1.3.17): insert standalone predicted y (ŷ) using the equation toolbar button or `\yhat` without replacing the rest of your expression. The separate sample mean symbol ȳ (`\ybar`) is unchanged. Automated and MathLive insertion checks passed; native Obsidian testing remains pending.
+
+Previous: [1.3.16](https://github.com/tanishdt/obsidian-mathpad/releases/tag/1.3.16)
 
 **CFA Quant is built in by default.** Type `/formula paired t`, `/formula regression ANOVA`, or `/formula R²` directly in a note and press Enter on the result to insert the formula. Type `/formula` and select the command to open the full preview library. Inside a visual equation, backslash commands such as `\pairedstdev`, `\lefttailz`, `\predictioninterval`, and `\capm` work too. [Topic and command index for all CFA Quant additions](docs/CFA-Quant-formulas.md). The full library works offline. Existing content and normal math shortcuts are retained.
 
